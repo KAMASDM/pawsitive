@@ -62,7 +62,8 @@
   .manage-pets-setup > section { padding: 20px; }
 }
 
-.app-feature-theme > .bg-lavender-50 { background-color: var(--app-bg); }
+/* Full-page legacy wrappers let the shared canvas gradient show through. */
+.app-feature-theme > .bg-lavender-50, .app-feature-theme .min-h-screen:is(.bg-gray-50, .bg-slate-50, .bg-lavender-50) { background-color: transparent; }
 .app-feature-theme :is(button, a):is(.bg-violet-500, .bg-violet-600, .bg-purple-500, .bg-purple-600, .bg-indigo-500, .bg-indigo-600, .bg-lavender-500, .bg-lavender-600):hover:not(:disabled) { background-color: var(--app-accent-hover); }
 .app-feature-theme :is(button, a).px-4 { min-height: 44px; }
 

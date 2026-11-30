@@ -142,7 +142,7 @@ test('view all pet profiles keeps the selected neighbourhood', async ({ page }) 
   await expect(page.getByRole('link', { name: /Faraway|No location/ })).toHaveCount(0);
 });
 
-test('translucent bottom navigation compacts up-scroll and expands down-scroll without losing destinations', async ({ page }) => {
+test('translucent bottom navigation shrinks on down-scroll and expands on up-scroll without losing destinations', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const nav = page.locator('.app-tabbar');
   await page.evaluate(() => window.scrollTo(0,0));
@@ -151,8 +151,6 @@ test('translucent bottom navigation compacts up-scroll and expands down-scroll w
   const background = await nav.evaluate(element => getComputedStyle(element).backgroundColor);
   expect(background).toMatch(/^rgba\(/);
   await page.evaluate(() => window.scrollTo(0,650));
-  await expect(nav).not.toHaveClass(/is-compact/);
-  await page.evaluate(() => window.scrollTo(0,450));
   await expect(nav).toHaveClass(/is-compact/);
   await expect.poll(() => nav.evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(height);
   for (const name of ['Home','Care','Community','Discover','Profile']) {
@@ -160,7 +158,7 @@ test('translucent bottom navigation compacts up-scroll and expands down-scroll w
     expect(await nav.getByRole('link', { name, exact: true }).evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   }
   await page.screenshot({ path: 'test-results/navigation-compact.png' });
-  await page.evaluate(() => window.scrollTo(0,650));
+  await page.evaluate(() => window.scrollTo(0,450));
   await expect(nav).not.toHaveClass(/is-compact/);
   await page.evaluate(() => window.scrollTo(0,0));
   await expect.poll(() => nav.evaluate(element => element.getBoundingClientRect().height)).toBe(height);

@@ -4,7 +4,12 @@ html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { overscroll-behavior-y: auto; -webkit-font-smoothing: antialiased; }
 button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button, input, textarea, select { font: inherit; }
-.app-toolbar { background: #f7f6f2ed; border-bottom-color: #e8e3eb90; }
+/* Soft app canvas: lavender light from the top, a hint of warm coral at the foot.
+   A fixed layer avoids background-attachment repaint problems on iOS. */
+body::before { content: ''; position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; background: radial-gradient(120% 55% at 0% 0%, #ebe3f8 0%, #ebe3f800 62%), radial-gradient(95% 50% at 100% 100%, #fcebe3 0%, #fcebe300 64%), linear-gradient(180deg, #f8f5fc 0%, #f7f6f2 55%, #f9f4f1 100%); }
+/* html keeps the solid fallback colour; body must not paint over the fixed layer. */
+body, .app-frame { background: transparent; }
+.app-toolbar { background: #f6f2fbd9; border-bottom-color: #e8e3eb90; }
 .app-toolbar-inner { min-height: 72px; }
 .app-page { padding-top: 28px; }
 .app-page-heading { padding: 0 0 8px; border: 0; background: transparent; border-radius: 0; gap: 16px; }
@@ -53,24 +58,26 @@ button, input, textarea, select { font: inherit; }
   .app-toolbar .app-quick-add { background: transparent; }
   .app-wordmark { font-size: 24px; }
   .app-wordmark svg { width: 25px; height: 25px; }
-  .app-tabbar { left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom,0px)); width: min(560px,calc(100% - 24px)); transform: translateX(-50%); padding: 9px; border: 1px solid #dbdbdb; border-radius: 100px; background: #fffffff2; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 8px 32px #16161614,inset 0 1px 0 #fff; pointer-events: auto; transition: width .24s ease,padding .24s ease; }
+  .app-tabbar { left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom,0px)); width: min(560px,calc(100% - 24px)); transform: translateX(-50%); padding: 6px; border: 1px solid #d9cdec; border-radius: 100px; background: #ece5f8eb; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 8px 32px #3b256014,inset 0 1px 0 #ffffffb3; pointer-events: auto; transition: width .28s cubic-bezier(.32,.72,0,1),padding .28s cubic-bezier(.32,.72,0,1); }
   .app-tabbar ul { max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; align-items: center; }
   .app-tabbar li { display: flex; justify-content: center; min-width: 0; }
-  .app-tabbar a { position: relative; flex-shrink: 0; width: 56px; height: 56px; gap: 0; min-height: 56px; padding: 0; border-radius: 50%; color: #161616; transition: width .24s,height .24s,min-height .24s,background .2s; }
-  .app-tabbar li:nth-child(3) a { background: #ececec; box-shadow: inset 0 1px 0 #fff; }
+  .app-tabbar a { position: relative; flex-shrink: 0; width: 48px; height: 48px; gap: 0; min-height: 48px; padding: 0; border-radius: 50%; color: var(--app-ink); transition: width .24s,height .24s,min-height .24s,background .2s; }
+  .app-tabbar li:nth-child(3) a { background: #ffffffb8; box-shadow: inset 0 1px 0 #fff; }
   .app-tabbar .tab-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .app-tabbar a > svg { width: 27px; height: 27px; stroke-width: 1.8; transition: width .24s,height .24s; }
-  .app-tabbar a[aria-current=page] { background: #f0f0f0; color: #101010; box-shadow: inset 0 0 0 1px #e3e3e3; }
-  .app-tabbar a[aria-current=page] > svg { fill: #101010; stroke: #101010; stroke-width: 2; }
+  .app-tabbar a > svg { width: 24px; height: 24px; stroke-width: 1.8; transition: width .24s,height .24s; }
+  .app-tabbar a[aria-current=page], .app-tabbar li:nth-child(3) a[aria-current=page] { background: var(--app-accent); color: #fff; box-shadow: 0 3px 10px #6e59ae40; }
+  .app-tabbar a[aria-current=page] > svg { fill: #fff; stroke: #fff; stroke-width: 2; }
   .app-tabbar a[href='/discover'][aria-current=page] > svg { fill: none; stroke-width: 2.8; }
-  .app-tabbar .tab-profile-avatar { display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border: 1px solid #bfbfbf; border-radius: 50%; background: #ececec; color: #626262; }
+  .app-tabbar .tab-profile-avatar { display: grid; place-items: center; width: 26px; height: 26px; overflow: hidden; border: 1px solid #c8b8e4; border-radius: 50%; background: #fff; color: var(--app-accent); }
   .app-tabbar .tab-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .app-tabbar a[aria-current=page] .tab-profile-avatar { outline: 2px solid #161616; outline-offset: 3px; }
-  .app-tabbar.is-compact { width: min(480px,calc(100% - 48px)); padding: 5px; }
-  .app-tabbar.is-compact a { width: 46px; height: 46px; min-height: 46px; }
-  .app-tabbar.is-compact a > svg { width: 24px; height: 24px; }
-  .app-tabbar:has(a:focus-visible) a { width: 56px; height: 56px; min-height: 56px; }
-  .app-main { padding-bottom: calc(116px + env(safe-area-inset-bottom,0px)); }
+  .app-tabbar a[aria-current=page] .tab-profile-avatar { border-color: #fff; }
+  /* Shrinks while reading down the page, returns on the way back up. */
+  .app-tabbar.is-compact { width: min(320px,calc(100% - 96px)); padding: 3px; box-shadow: 0 4px 18px #3b256012,inset 0 1px 0 #ffffffb3; }
+  .app-tabbar.is-compact a { width: 44px; height: 44px; min-height: 44px; }
+  .app-tabbar.is-compact a > svg { width: 21px; height: 21px; }
+  .app-tabbar.is-compact .tab-profile-avatar { width: 23px; height: 23px; }
+  .app-tabbar:has(a:focus-visible) a { width: 48px; height: 48px; min-height: 48px; }
+  .app-main { padding-bottom: calc(100px + env(safe-area-inset-bottom,0px)); }
   .app-page-heading { flex-wrap: nowrap; gap: 12px; align-items: flex-start; }
   .app-page-heading h1 { font-size: 28px; }
   .app-page-heading .app-heading-icon { width: 42px; height: 42px; border-radius: 15px; }
@@ -103,6 +110,6 @@ button, input, textarea, select { font: inherit; }
 
 @media(max-width:359px) { .app-toolbar-inner { padding-inline: 16px; gap: 4px; } .app-wordmark { font-size: 22px; gap: 6px; letter-spacing: -1.4px; } }
 
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { @media(max-width:767px) { .app-tabbar { background: #faf9f7f5; } } }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { @media(max-width:767px) { .app-tabbar { background: #ece5f8fa; } } }
 
-@media(max-width:359px) { .app-tabbar a, .app-tabbar:has(a:focus-visible) a { width: 48px; height: 48px; min-height: 48px; } .app-tabbar.is-compact a { width: 44px; height: 44px; min-height: 44px; } }
+@media(max-width:359px) { .app-tabbar a, .app-tabbar:has(a:focus-visible) a { width: 46px; height: 46px; min-height: 46px; } .app-tabbar.is-compact { width: calc(100% - 64px); } .app-tabbar.is-compact a { width: 44px; height: 44px; min-height: 44px; } }

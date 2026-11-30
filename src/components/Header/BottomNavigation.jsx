@@ -21,7 +21,7 @@ export default function BottomNavigation() {
       const y = Math.max(0, window.scrollY);
       const difference = y - previousY;
       if (y < 48) { setCompact(false); previousY = y; }
-      else if (Math.abs(difference) >= 10) { setCompact(difference < 0); previousY = y; }
+      else if (Math.abs(difference) >= 10) { setCompact(difference > 0); previousY = y; }
     };
     const scroll = () => { if (frame === undefined) frame = requestAnimationFrame(update); };
     window.addEventListener('scroll', scroll, { passive: true });
