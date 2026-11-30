@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import { readPetDirectorySnapshot, readUserSnapshot } from "../../services/profileData";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -323,7 +324,7 @@ const NearbyMates = () => {
   if (showLocationPrompt && !browseWithoutLocation) {
     return (
       <div className="min-h-screen bg-lavender-50 p-4 sm:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8"><PageHeader eyebrow="Connections for your pet" title="Nearby Mates" />
           <div className="flex flex-col items-center text-center">
             <div className="h-24 w-24 bg-red-100 rounded-full flex items-center justify-center mb-6">
               <FiMapPin className="h-12 w-12 text-red-500" />
@@ -359,7 +360,7 @@ const NearbyMates = () => {
   if (!loading && userPets.length === 0) {
     return (
       <div className="min-h-screen bg-lavender-50 p-4 sm:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8"><PageHeader eyebrow="Connections for your pet" title="Nearby Mates" />
           <div className="flex flex-col items-center text-center">
             <div className="h-24 w-24 bg-lavender-100 rounded-full flex items-center justify-center mb-6">
               <FaPaw className="h-12 w-12 text-lavender-500" />
@@ -392,30 +393,11 @@ const NearbyMates = () => {
 
   return (
     <div className="min-h-screen bg-lavender-50">
-      <div className="sticky top-16 z-40 bg-lavender-50">
+      <div className="relative z-10 bg-lavender-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="bg-lavender-100 rounded-2xl shadow-md p-4 sm:p-6 mb-6 border border-lavender-100 mt-6">
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center">
-                  <button
-                    onClick={() => setBrowseWithoutLocation(true)}
-                    className="mr-3 p-2 hover:bg-lavender-100 rounded-full transition-colors text-lavender-700 hover:text-lavender-900"
-                  >
-                    <FiArrowLeft className="w-5 h-5" />
-                  </button>
-                  <h2 className="text-lg font-bold text-lavender-900 flex items-center">
-                    <FiHeart className="mr-2 text-pink-500" />
-                    Nearby Mates
-                  </h2>
-                </div>
-                <button
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="flex items-center text-sm font-medium text-lavender-600 hover:text-lavender-800"
-                >
-                  Filters <FiFilter className="ml-1 w-4 h-4" />
-                </button>
-              </div>
+              <PageHeader eyebrow="Connections for your pet" title="Nearby Mates" description="Browse pets listed as available for breeding connections." action={<button className="app-text-button" onClick={() => setShowFilters(!showFilters)}>Filters<FiFilter size={16} /></button>} />
               <div className="mb-4">
                 <div className="relative">
                   <input

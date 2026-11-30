@@ -22,18 +22,18 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "/",
+  "start_url": "/today",
   "display": "standalone",
-  "theme_color": "#f6f5f2",
-  "background_color": "#f6f5f2",
+  "theme_color": "#f7f6f2",
+  "background_color": "#f7f6f2",
   "orientation": "portrait",
   "scope": "./",
   "shortcuts": [
     {
-      "name": "Dog Resources",
-      "short_name": "Dog",
-      "description": "Access Dog resources directly",
-      "url": "/DogResources",
+      "name": "Find a vet",
+      "short_name": "Vets",
+      "description": "Search for veterinary clinics",
+      "url": "/resource?service=vet",
       "icons": [
         {
           "src": "paw-icon-v2-192.png",
@@ -43,10 +43,10 @@
       ]
     },
     {
-      "name": "Cat Resources",
-      "short_name": "Cat",
-      "description": "Access Cat resources directly",
-      "url": "/CatResources",
+      "name": "Find a groomer",
+      "short_name": "Grooming",
+      "description": "Search for pet grooming",
+      "url": "/resource?service=grooming",
       "icons": [
         {
           "src": "paw-icon-v2-192.png",

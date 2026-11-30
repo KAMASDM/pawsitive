@@ -85,10 +85,11 @@ async function writeBroadcastNotification(id, { type, title, body, data = {} }) 
 }
 
 /** In-app persistence plus preference-aware push. Acceptance is not delivery. */
-async function notifyUser(userId, { type, title, body, data = {}, deliveryKey }) {
+async function notifyUser(userId, { type, title, body, data = {}, deliveryKey, category }) {
   if (!userId) return;
   const db = admin.database();
   const user = (await db.ref(`users/${userId}`).once('value')).val() || {};
+  if (type === 'engagement' && (!require('./domain/engagement').engagementAllowed(user) || user.notificationPreferences.engagement?.categories?.[category] === false)) return { accepted: 0, failed: 0 };
   const key = deliveryKey || db.ref(`notifications/${userId}`).push().key;
   const inboxRef = db.ref(`notifications/${userId}/${key}`);
   const inserted = await inboxRef.transaction((current) => current ? undefined : {
@@ -101,7 +102,7 @@ async function notifyUser(userId, { type, title, body, data = {}, deliveryKey })
   if (['message', 'mating_request', 'mating_accepted', 'mating_declined', 'adoption_inquiry'].includes(type)) {
     await sendScheduledEmail(userId, user, { id: key, type, title, body, data: { click_action: '/notifications', ...data } });
   }
-  if (!channelEnabled(user, 'push', type) || isQuietTime(user, new Date())) return;
+  if (!channelEnabled(user, 'push', type) || isQuietTime(user, new Date())) return { accepted: 0, failed: 0 };
 
   const devices = (await db.ref(`notificationDevices/${userId}`).once('value')).val() || {};
   const tokens = [...new Set(Object.values(devices).map((device) => device?.token).filter(Boolean))];
@@ -110,10 +111,17 @@ async function notifyUser(userId, { type, title, body, data = {}, deliveryKey })
   const link = new URL(data.click_action || '/', BASE_URL);
   if (link.origin !== BASE_URL) throw new Error('Notification link must stay within Pawppy');
   link.searchParams.set('notificationSource', 'push');
+  if (type === 'engagement') link.searchParams.set('notificationId', key);
   const stringData = Object.fromEntries(Object.entries({ ...data, type, notificationId: key, click_action: link.pathname + link.search }).map(([k, v]) => [k, String(v)]));
 
+  if (tokens.length && type !== 'engagement') {
+    const { date } = localClock(new Date(), timeZoneFor(user));
+    await db.ref(`notificationEngagementState/${userId}/days/${date}/primaryAt`).set(Date.now());
+  }
+  const deliverySummary = { accepted: 0, failed: 0 };
   for (const token of tokens) {
-    await deliverOnce(db, `notificationDeliveries/${userId}/${key}/push_${hashKey(token)}`, async () => {
+    const deliveryPath = `notificationDeliveries/${userId}/${key}/push_${hashKey(token)}`;
+    const delivery = await deliverOnce(db, `notificationDeliveries/${userId}/${key}/push_${hashKey(token)}`, async () => {
       try {
         await admin.messaging().send({
           token, notification: { title, body }, data: stringData,
@@ -131,7 +139,11 @@ async function notifyUser(userId, { type, title, body, data = {}, deliveryKey })
         throw error;
       }
     });
+    if (delivery.status === 'accepted') deliverySummary.accepted++;
+    else if (delivery.status === 'failed') deliverySummary.failed++;
+    else if (delivery.status === 'already_processed' && (await db.ref(deliveryPath).once('value')).val()?.status === 'accepted') deliverySummary.accepted++;
   }
+  return deliverySummary;
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -183,6 +195,9 @@ function getWeekId(date = new Date()) {
 // ============================================================================
 // AUTH
 // ============================================================================
+
+// Independent of role/profile setup so advertising delivery cannot block it.
+exports.onRegistrationConversion = require('./openaiAds').createRegistrationTrigger(functions);
 
 exports.onUserCreate = functions.auth.user().onCreate(async (user) => {
   if (!user?.uid) return null;
@@ -1656,3 +1671,5 @@ Object.assign(exports, require("./familyApi")({ functions, admin }));
 Object.assign(exports, require("./copilotApi")({ functions, admin }));
 
 Object.assign(exports, require('./growthApi')({ functions, admin }));
+
+Object.assign(exports, require('./engagementApi')({ functions, admin, notifyUser }));

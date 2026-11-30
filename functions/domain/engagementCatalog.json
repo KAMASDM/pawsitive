@@ -1,0 +1,156 @@
+[
+  {
+    "id": "dog-sniff",
+    "species": "dog",
+    "title": "A little sniffing adventure",
+    "body": "Let {petName} explore a familiar walking route at their own pace.",
+    "steps": [
+      "Choose a familiar, suitable walking route.",
+      "Allow pauses to investigate interesting smells while staying on lead where required.",
+      "Keep the outing comfortable and head home when your pet has had enough."
+    ]
+  },
+  {
+    "id": "dog-toy",
+    "species": "dog",
+    "title": "Make room for play",
+    "body": "Offer {petName} a little playtime with a favourite toy.",
+    "steps": [
+      "Choose an intact toy your dog already enjoys.",
+      "Invite them to play in a clear space without slippery surfaces.",
+      "Let them set the pace and put the toy away if it becomes damaged."
+    ]
+  },
+  {
+    "id": "dog-cues",
+    "species": "dog",
+    "title": "A familiar skill, a little fun",
+    "body": "Revisit a cue {petName} already knows, without pressure.",
+    "steps": [
+      "Pick one familiar cue in a quiet place.",
+      "Invite your dog to try it and reward with praise or a favourite toy.",
+      "Finish while they are still comfortable and interested."
+    ]
+  },
+  {
+    "id": "dog-explore",
+    "species": "dog",
+    "title": "A fresh look at a familiar place",
+    "body": "Give {petName} time to explore a different part of a familiar outing.",
+    "steps": [
+      "Choose a familiar place where dogs are permitted.",
+      "Explore a different safe section while keeping your dog close.",
+      "Leave space for other people and animals; return when your dog is ready."
+    ]
+  },
+  {
+    "id": "dog-choice",
+    "species": "dog",
+    "title": "Let them choose the game",
+    "body": "Which favourite toy will {petName} choose today?",
+    "steps": [
+      "Offer a choice of two intact, familiar toys.",
+      "Give your dog space to choose without pressure.",
+      "Join their preferred game and supervise throughout."
+    ]
+  },
+  {
+    "id": "dog-together",
+    "species": "dog",
+    "title": "A little time together",
+    "body": "Make space for an unhurried moment with {petName}.",
+    "steps": [
+      "Choose a calm, comfortable place.",
+      "Offer companionship and let your dog approach or settle at a distance.",
+      "Notice what they enjoy and respect their choice to move away."
+    ]
+  },
+  {
+    "id": "cat-play",
+    "species": "cat",
+    "title": "A little play, their way",
+    "body": "Invite {petName} to a supervised session with a favourite toy.",
+    "steps": [
+      "Choose a familiar cat toy in good condition.",
+      "Move it gently and let your cat decide whether to join.",
+      "Allow a satisfying finish and put string or wand toys away afterwards."
+    ]
+  },
+  {
+    "id": "cat-lookout",
+    "species": "cat",
+    "title": "A new view of the day",
+    "body": "Give {petName} a comfortable place to watch the world.",
+    "steps": [
+      "Choose an existing stable resting spot near a securely closed window.",
+      "Clear the space and let your cat approach voluntarily.",
+      "Keep windows and balcony access secure; let them leave whenever they wish."
+    ]
+  },
+  {
+    "id": "cat-choice",
+    "species": "cat",
+    "title": "Which toy wins today?",
+    "body": "Let {petName} choose a favourite toy for today’s playtime.",
+    "steps": [
+      "Offer two intact cat toys in a clear space.",
+      "Let your cat investigate and choose without pressure.",
+      "Supervise play and remove anything damaged or easily swallowed."
+    ]
+  },
+  {
+    "id": "cat-explore",
+    "species": "cat",
+    "title": "A little room to explore",
+    "body": "Let {petName} investigate a familiar room at their own pace.",
+    "steps": [
+      "Clear a familiar room of cords, fragile objects and escape routes.",
+      "Give your cat space to explore while you stay nearby.",
+      "Leave access to their usual retreat and stop if they seem unsettled."
+    ]
+  },
+  {
+    "id": "cat-together",
+    "species": "cat",
+    "title": "A quiet moment together",
+    "body": "Make a little room for {petName}’s kind of companionship.",
+    "steps": [
+      "Settle in a comfortable, familiar place.",
+      "Let your cat choose whether to sit near you or farther away.",
+      "Offer attention only while they welcome it."
+    ]
+  },
+  {
+    "id": "cat-toy-rotation",
+    "species": "cat",
+    "title": "An old favourite, rediscovered",
+    "body": "Bring out a familiar toy {petName} hasn’t seen in a while.",
+    "steps": [
+      "Choose an intact toy your cat has used comfortably before.",
+      "Offer it in their usual play space under supervision.",
+      "Put it away after play, especially if it contains strings or small parts."
+    ]
+  },
+  {
+    "id": "companion-observe",
+    "species": "other",
+    "title": "Notice a little more today",
+    "body": "Spend a quiet moment observing {petName} in their familiar space.",
+    "steps": [
+      "Stay at a comfortable distance from your pet’s usual habitat.",
+      "Watch without tapping, chasing or changing their environment.",
+      "Record a favourite moment if doing so will not disturb them."
+    ]
+  },
+  {
+    "id": "companion-memory",
+    "species": "other",
+    "title": "A moment worth remembering",
+    "body": "Capture one everyday moment with {petName}.",
+    "steps": [
+      "Choose a moment when your pet is settled in their normal surroundings.",
+      "Take a photo without flash or disturbing their habitat.",
+      "Add a note to their memories if you would like to keep it."
+    ]
+  }
+]

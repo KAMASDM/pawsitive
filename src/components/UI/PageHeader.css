@@ -1,0 +1,49 @@
+/* One shared introduction, based on the Care overview. Keep descriptions out
+   of the title/action row so long headings never squeeze their supporting copy. */
+.app-page-heading.page-overview {
+  display: block;
+  margin: 0 0 28px;
+  padding: 28px;
+  border: 1px solid var(--app-line);
+  border-radius: 28px;
+  background: linear-gradient(135deg, #f0eaf7, #faf8fc 72%);
+  text-align: left;
+  color: var(--app-ink);
+  min-width: 0;
+}
+.page-overview-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.page-overview-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 12px; background: #e5dcf1; color: var(--app-accent); }
+.page-overview .page-overview-eyebrow { margin: 0; color: var(--app-accent); font-size: 10px; font-weight: 700; letter-spacing: .08em; line-height: 1.6; text-transform: uppercase; overflow-wrap: anywhere; }
+.page-overview-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 14px; min-width: 0; }
+.app-page-heading.page-overview h1 { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; font-size: clamp(32px, 4vw, 40px); font-weight: 730; letter-spacing: -.045em; line-height: 1.15; overflow-wrap: anywhere; }
+.page-overview-action { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.page-overview-action > :is(a, button) { min-height: 44px; max-width: 100%; margin: 0; white-space: normal; line-height: 1.5; }
+.page-overview-action > .app-text-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 15px; border: 1px solid #ded4eb; border-radius: 100px; background: #ffffffc9; color: var(--app-accent); font-size: 12px; font-weight: 650; }
+.page-overview-action > .app-text-button:hover { background: white; border-color: var(--app-accent); }
+.page-overview-action svg { flex-shrink: 0; }
+.page-overview .page-overview-description { display: block; width: 100%; max-width: 560px; margin: 12px 0 0; color: var(--app-muted); font-size: 14px; font-weight: 400; line-height: 1.75; text-wrap: pretty; overflow-wrap: anywhere; }
+.page-overview-content { margin-top: 24px; }
+.page-overview-content .feature-links { gap: 12px; margin-bottom: 0; }
+.page-overview-content .feature-link { padding: 18px; border-radius: 19px; background: #ffffffeb; }
+.page-overview-content .feature-link > span { width: 38px; height: 38px; border-radius: 13px; margin-bottom: 12px; }
+.page-overview-content .feature-link > span svg { width: 22px; height: 22px; }
+.page-overview-content .feature-link strong { font-size: 13px; line-height: 1.5; }
+.page-overview-content .feature-link-arrow { top: 20px; right: 16px; }
+@media(max-width:767px) {
+  .app-page-heading.page-overview { padding: 20px; border-radius: 24px; margin-bottom: 24px; }
+  .page-overview-title-row { gap: 12px; margin-top: 12px; }
+  .app-page-heading.page-overview h1 { font-size: 34px; }
+  .page-overview .page-overview-description { font-size: 13px; line-height: 1.75; }
+  .page-overview-action > .app-text-button { padding-inline: 13px; font-size: 11px; }
+  .page-overview-content { margin-top: 20px; }
+  .page-overview-content .feature-links { gap: 10px; }
+  .page-overview-content .feature-link { padding: 15px; border-radius: 17px; }
+  .page-overview-content .feature-link > span { margin-bottom: 10px; }
+  .page-overview-content .feature-link strong { font-size: 12px; }
+}
+@media(max-width:359px) {
+  .app-page-heading.page-overview { padding: 18px; }
+  .page-overview .page-overview-eyebrow { font-size: 9px; letter-spacing: .06em; }
+  .page-overview-content .feature-link { padding: 13px; }
+  .page-overview-content .feature-link strong { font-size: 11px; }
+}

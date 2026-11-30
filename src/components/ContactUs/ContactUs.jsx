@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import React from "react";
 import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
 
@@ -5,15 +6,7 @@ const ContactUs = () => {
   return (
     <div className="bg-lavender-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-lavender-900 sm:text-4xl">
-            Contact Pawppy
-          </h2>
-          <p className="mt-4 text-lg text-lavender-700 max-w-3xl mx-auto">
-            We'd love to hear from you! Reach out with questions, feedback, or
-            partnership inquiries.
-          </p>
-        </div>
+        <PageHeader eyebrow="We’re here to help" icon={Mail} title="Contact Pawppy" description="We’d love to hear from you! Reach out with questions, feedback, or partnership inquiries." />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="bg-white p-8 rounded-xl shadow-soft-md">

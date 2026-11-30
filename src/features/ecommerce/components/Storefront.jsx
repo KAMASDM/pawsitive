@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -172,14 +173,7 @@ export default function Storefront({ subdomainSlug = "" }) {
             <FiArrowLeft /> Marketplace
           </button>
           <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold">
-                <FiCheckCircle /> Pawppy approved seller
-              </span>
-              <h1 className="mt-4 text-4xl lg:text-6xl font-black">{store.storeName}</h1>
-              <p className="mt-3 text-violet-100 max-w-2xl">{store.tagline || store.description}</p>
-              <p className="mt-3 text-sm text-violet-200">{store.slug}.pawppy.in</p>
-            </div>
+            <PageHeader eyebrow="Pawppy approved seller" icon={FiCheckCircle} title={store.storeName} description={store.tagline || store.description}><p className="app-caption">{store.slug}.pawppy.in</p></PageHeader>
             <div className="rounded-[26px] bg-white/10 border border-white/15 p-4 backdrop-blur-xl min-w-[220px]">
               <p className="text-xs text-violet-200 font-bold uppercase">Fulfilment</p>
               <p className="mt-2 flex items-center gap-2 font-extrabold"><FiTruck /> {store.city || "India"} delivery</p>

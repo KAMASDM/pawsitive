@@ -1,6 +1,7 @@
 {
   "rules": {
     "users": {
+      ".indexOn": ["notificationPreferences/push/engagement"],
       "$userId": {
         ".read": "auth != null && auth.uid == $userId",
         ".write": "auth != null && auth.uid == $userId"
@@ -237,6 +238,10 @@
       ".read": false,
       ".write": false
     },
+    "notificationEngagementState": { ".read": false, ".write": false },
+    "activityCompletions": {
+      "$userId": { ".read": "auth != null && auth.uid == $userId", ".write": false }
+    },
     "notificationDeliveries": {
       ".read": false,
       ".write": false
@@ -251,10 +256,10 @@
           ".write": "auth != null && auth.uid == $userId && !data.exists() && newData.exists() && root.child('users').child($userId).child('productMeasurementEnabled').val() != false",
           ".validate": "newData.hasChildren(['name', 'screen', 'sessionId', 'timestamp', 'platform'])",
           "name": {
-            ".validate": "newData.isString() && newData.val().matches(/^(session_started|signup_completed|pet_created|health_record_saved|medication_saved|notification_setup_succeeded|notification_setup_failed|notification_opened|preferences_saved|routine_created|routine_completed|routine_corrected|record_import_started|record_import_saved|safety_card_enabled|safety_card_shared|care_invitation_shared|care_invitation_accepted|handover_saved|care_update_saved|weekly_card_created|weekly_card_shared|starter_plan_saved|safety_link_signup|week_link_signup|family_link_signup)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(session_started|onboarding_started|onboarding_completed|onboarding_skipped|feature_opened|signup_completed|pet_created|health_record_saved|medication_saved|notification_setup_succeeded|notification_setup_failed|notification_opened|preferences_saved|routine_created|routine_completed|routine_corrected|record_import_started|record_import_saved|safety_card_enabled|safety_card_shared|care_invitation_shared|care_invitation_accepted|handover_saved|care_update_saved|weekly_card_created|weekly_card_shared|starter_plan_saved|safety_link_signup|week_link_signup|family_link_signup|service_walker_searched|service_vet_searched|service_grooming_searched|service_boarding_searched|service_training_searched|service_store_searched|place_viewed|place_saved|daily_idea_opened|activity_viewed|activity_completed|quiz_completed|memory_created)$/)"
           },
           "screen": {
-            ".validate": "newData.isString() && newData.val().matches(/^(login|home|pets|care|notifications|settings|discover|shop|activity|other)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(login|home|pets|care|notifications|settings|discover|shop|activity|learn|services|community|profile|family|other)$/)"
           },
           "sessionId": {
             ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{8,100}$/)"
@@ -272,6 +277,7 @@
       }
     },
     "petOwners": {
+      ".indexOn": ".value",
       "$petId": {
         ".read": "auth != null && data.val() == auth.uid",
         ".write": "auth != null && (!data.exists() || data.val() == auth.uid) && newData.val() == auth.uid",

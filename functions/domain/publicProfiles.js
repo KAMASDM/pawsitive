@@ -28,11 +28,14 @@ function publicEvents(events) {
 }
 
 function publicPosts(posts) {
-  return Object.fromEntries(Object.entries(posts || {}).map(([id, post]) => [id, {
-    mediaUrl: post.mediaUrl || '', mediaType: post.mediaType || 'image', caption: post.caption || '', timestamp: post.timestamp || 0,
-    likes: Array.isArray(post.likes) ? post.likes.filter((value) => typeof value === 'string') : [],
-    comments: Object.fromEntries(Object.entries(post.comments || {}).map(([commentId, comment]) => [commentId, {
-      userId: comment.userId || '', userName: comment.userName || 'Pet parent', text: comment.text || '', timestamp: comment.timestamp || 0,
+  const text = value => typeof value === 'string' ? value : '';
+  const timestamp = value => Number.isFinite(value) ? value : 0;
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  return Object.fromEntries(Object.entries(record(posts) ? posts : {}).filter(([, post]) => record(post)).map(([id, post]) => [id, {
+    mediaUrl: text(post.mediaUrl), mediaType: post.mediaType === 'video' ? 'video' : 'image', caption: text(post.caption), timestamp: timestamp(post.timestamp),
+    likes: Array.isArray(post.likes) ? post.likes.filter(value => typeof value === 'string') : Object.entries(record(post.likes) ? post.likes : {}).filter(([, liked]) => liked === true).map(([uid]) => uid),
+    comments: Object.fromEntries(Object.entries(record(post.comments) ? post.comments : {}).filter(([, comment]) => record(comment)).map(([commentId, comment]) => [commentId, {
+      userId: text(comment.userId), userName: text(comment.userName) || 'Pet parent', text: text(comment.text), timestamp: timestamp(comment.timestamp),
     }])),
   }]));
 }
@@ -46,4 +49,4 @@ function ownershipIndex(pets) {
   return owners;
 }
 
-module.exports = { publicPet, publicUser, publicEvents, publicPosts, ownershipIndex, PUBLIC_EVENT_TYPES };
+module.exports = { PUBLIC_PET_FIELDS, publicPet, publicUser, publicEvents, publicPosts, ownershipIndex, PUBLIC_EVENT_TYPES };

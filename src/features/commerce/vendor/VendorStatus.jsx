@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React from "react";
 import { Link } from "react-router-dom";
 import { FiAlertCircle, FiCheckCircle, FiClock, FiEdit3, FiShoppingBag } from "react-icons/fi";
@@ -55,18 +56,7 @@ export default function VendorStatus() {
   return (
     <div className="min-h-screen bg-lavender-50 pb-28">
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-        <section className={`rounded-3xl border p-5 ${meta.tone}`}>
-          <div className="flex items-start gap-4">
-            <span className="w-12 h-12 rounded-2xl bg-white/70 flex items-center justify-center shrink-0">
-              <Icon size={24} />
-            </span>
-            <div>
-              <h1 className="text-2xl font-black">{meta.title}</h1>
-              <p className="mt-2 text-sm opacity-80">{meta.copy}</p>
-              {vendor?.reviewNote && <p className="mt-3 text-sm font-bold">Admin note: {vendor.reviewNote}</p>}
-            </div>
-          </div>
-        </section>
+        <PageHeader eyebrow="Your Pawppy store" icon={Icon} title={meta.title} description={meta.copy}>{vendor?.reviewNote && <p className="app-caption">Admin note: {vendor.reviewNote}</p>}</PageHeader>
 
         <div className="grid sm:grid-cols-2 gap-3">
           <Link to="/vendor/onboarding" className="rounded-3xl bg-white border border-violet-100 p-5 shadow-sm flex items-center gap-3">

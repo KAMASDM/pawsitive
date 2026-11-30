@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import React from "react";
 import {
   FileText,
@@ -12,17 +13,7 @@ const TermsAndConditions = () => {
   return (
     <div className="bg-lavender-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
-            <FileText className="h-10 w-10 text-lavender-600 mr-3" />
-            <h2 className="text-3xl font-bold text-lavender-900 sm:text-4xl">
-              Terms and Conditions
-            </h2>
-          </div>
-          <p className="mt-4 text-lg text-lavender-700">
-            Last updated: June 15, 2023
-          </p>
-        </div>
+        <PageHeader eyebrow="Using Pawppy" icon={FileText} title="Terms and Conditions" description="Last updated: June 15, 2023" />
 
         <div className="bg-white p-8 rounded-xl shadow-soft-md">
           <div className="prose prose-lavender max-w-none">

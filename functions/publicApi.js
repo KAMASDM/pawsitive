@@ -1,9 +1,12 @@
-const { publicPet, publicUser, publicEvents, publicPosts } = require('./domain/publicProfiles');
+const { publicDirectoryPage, readPublicPet } = require('./domain/publicDirectory');
+const { publicUser, publicEvents, publicPosts } = require('./domain/publicProfiles');
 
 module.exports = ({ functions, admin }) => {
   const validId = (value) => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
   const requireIds = (...values) => { if (!values.every(validId)) throw new functions.https.HttpsError('invalid-argument', 'Invalid profile identifier.'); };
   const callable = (handler) => functions.runWith({ memory: '256MB', timeoutSeconds: 60, maxInstances: 10 }).https.onCall(handler);
+
+  const publicCallable = handler => functions.runWith({ memory: '512MB', timeoutSeconds: 60, maxInstances: 10 }).https.onCall(handler);
 
   return {
     getMyConversations: callable(async (_, context) => {
@@ -15,13 +18,12 @@ module.exports = ({ functions, admin }) => {
         return [id, safe];
       }));
     }),
-    getPublicPetProfile: callable(async (data) => {
+    getPublicPetProfile: publicCallable(async (data) => {
       requireIds(data?.ownerId, data?.petId);
       const db = admin.database();
-      const pet = (await db.ref(`userPets/${data.ownerId}/${data.petId}`).once('value')).val();
       const registeredOwner = (await db.ref(`petOwners/${data.petId}`).once('value')).val();
       if (registeredOwner !== data.ownerId) return { pet: null, posts: {}, events: {} };
-      const safe = publicPet(pet, data.ownerId, data.petId);
+      const safe = await readPublicPet(db, data.ownerId, data.petId);
       if (!safe) return { pet: null, posts: {}, events: {} };
       const [owner, posts, events] = await Promise.all([
         db.ref(`users/${data.ownerId}`).once('value'),
@@ -36,22 +38,12 @@ module.exports = ({ functions, admin }) => {
       return publicUser((await admin.database().ref(`users/${data.userId}`).once('value')).val());
     }),
 
-    listPublicPets: callable(async (data, context) => {
+    listPublicPets: publicCallable(async (data, context) => {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in to discover pets.');
       const cursor = typeof data?.cursor === 'string' ? data.cursor : '';
       if (cursor.length > 260) throw new functions.https.HttpsError('invalid-argument', 'Invalid cursor.');
-      const all = (await admin.database().ref('userPets').once('value')).val() || {};
-      const rows = [];
-      for (const ownerId of Object.keys(all).sort()) for (const petId of Object.keys(all[ownerId] || {}).sort()) {
-        const key = `${ownerId}:${petId}`;
-        if (key <= cursor) continue;
-        const pet = publicPet(all[ownerId][petId], ownerId, petId);
-        if (pet) rows.push({ key, ownerId, petId, pet });
-      }
-      const page = rows.slice(0, 100);
-      const pets = {};
-      for (const row of page) (pets[row.ownerId] ||= {})[row.petId] = row.pet;
-      return { pets, nextCursor: rows.length > 100 ? page[page.length - 1].key : null };
+      if (cursor && !/^[a-zA-Z0-9_-]{1,128}:[a-zA-Z0-9_-]{1,128}$/.test(cursor)) throw new functions.https.HttpsError('invalid-argument', 'Invalid cursor.');
+      return publicDirectoryPage(admin.database(), cursor);
     }),
 
     interactWithPetPost: callable(async (data, context) => {
@@ -59,7 +51,8 @@ module.exports = ({ functions, admin }) => {
       requireIds(data?.ownerId, data?.petId, data?.postId);
       const db = admin.database();
       const uid = context.auth.uid;
-      const pet = (await db.ref(`userPets/${data.ownerId}/${data.petId}`).once('value')).val();
+      const [name, privacy] = await Promise.all(['name', 'privacy'].map(field => db.ref(`userPets/${data.ownerId}/${data.petId}/${field}`).once('value').then(snapshot => snapshot.val())));
+      const pet = typeof name === 'string' ? { name, privacy } : null;
       const owner = (await db.ref(`petOwners/${data.petId}`).once('value')).val();
       if (!pet || owner !== data.ownerId || (uid !== owner && pet.privacy?.isPrivate === true)) throw new functions.https.HttpsError('permission-denied', 'This profile is not available.');
       const postRef = db.ref(`petPosts/${data.petId}/${data.postId}`);
@@ -67,7 +60,8 @@ module.exports = ({ functions, admin }) => {
       if (data.action === 'like') {
         if (typeof data.liked !== 'boolean') throw new functions.https.HttpsError('invalid-argument', 'Choose a like state.');
         await postRef.child('likes').transaction((current) => {
-          const others = (Array.isArray(current) ? current : []).filter((id) => id !== uid);
+          const likes = Array.isArray(current) ? current.filter(id => typeof id === 'string') : Object.entries(current && typeof current === 'object' ? current : {}).filter(([, liked]) => liked === true).map(([id]) => id);
+          const others = likes.filter(id => id !== uid);
           return data.liked ? [...others, uid] : others;
         });
       } else if (data.action === 'comment') {

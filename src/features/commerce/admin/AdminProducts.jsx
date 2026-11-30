@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { PackageSearch, Search } from "lucide-react";
 import { ensureCommerceAdminClaim } from "../auth/useCommerceUser";
@@ -32,12 +33,7 @@ const AdminProducts = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
-      <section className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black"><PackageSearch className="h-4 w-4" /> Commerce Admin</span>
-          <h1 className="mt-4 text-4xl font-black">Product moderation</h1>
-        </div>
-      </section>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8"><PageHeader eyebrow="Commerce Admin" icon={PackageSearch} title="Product moderation" /></div>
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
         <label className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
           <Search className="h-4 w-4 text-slate-400" />

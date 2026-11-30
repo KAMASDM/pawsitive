@@ -31,11 +31,13 @@ registerRoute(new NavigationRoute(async ({ request }) => {
 
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
+// Remove only the old image runtime cache. Private care uploads must not be
+// retained by a shared device's service worker across account changes.
+self.addEventListener('activate', event => event.waitUntil(caches.delete('firebase-storage-cache')));
 
 for (const [urlPattern, cacheName, maxEntries, maxAgeSeconds] of [
   [/^https:\/\/fonts\.googleapis\.com\//i, 'google-fonts-cache', 10, 60 * 60 * 24 * 365],
   [/^https:\/\/fonts\.gstatic\.com\//i, 'gstatic-fonts-cache', 10, 60 * 60 * 24 * 365],
-  [/^https:\/\/firebasestorage\.googleapis\.com\//i, 'firebase-storage-cache', 50, 60 * 60 * 24 * 7],
 ]) {
   registerRoute(urlPattern, new CacheFirst({
     cacheName,

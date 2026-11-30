@@ -1,3 +1,4 @@
+import { waitForMaps } from '../../services/placesService.mjs';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -41,30 +42,17 @@ const ReportLostPet = ({ editMode = false, initialData = null, onEditComplete = 
   const user = auth.currentUser;
 
   useEffect(() => {
-    if (window.google && window.google.maps) {
+    const controller = new AbortController();
+    waitForMaps({ signal: controller.signal, places: false, timeout: 10000 }).then(() => {
+      if (controller.signal.aborted) return;
       setIsMapLoaded(true);
       setMapError(false);
-      return;
-    }
-
-    const checkInterval = setInterval(() => {
-      if (window.google && window.google.maps) {
-        setIsMapLoaded(true);
-        setMapError(false);
-        clearInterval(checkInterval);
-      }
-    }, 100);
-
-    const timeout = setTimeout(() => {
-      clearInterval(checkInterval);
+    }).catch(error => {
+      if (error.name === 'AbortError') return;
       setIsMapLoaded(false);
       setMapError(true);
-    }, 10000);
-
-    return () => {
-      clearInterval(checkInterval);
-      clearTimeout(timeout);
-    };
+    });
+    return () => controller.abort();
   }, [mapCheckKey]);
 
   const handleRetryMapLoad = () => {

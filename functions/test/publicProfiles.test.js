@@ -30,3 +30,12 @@ test('migration refuses ambiguous pet ownership', () => {
   assert.deepEqual(ownershipIndex({ alice: { one: {} }, bob: { two: {} } }), { one: 'alice', two: 'bob' });
   assert.throws(() => ownershipIndex({ alice: { same: {} }, bob: { same: {} } }), /Duplicate pet IDs/);
 });
+
+test('legacy null posts, malformed comments and keyed likes cannot break public feeds', () => {
+  const posts = publicPosts({ removed: null, scalar: 'bad', p: { caption: { unsafe: 'object' }, mediaUrl: 42, likes: { alice: true, bob: false }, comments: { removed: null, bad: true, one: { text: { nested: true }, userName: 'Asha', timestamp: { invalid: true } } } } });
+  assert.deepEqual(Object.keys(posts), ['p']);
+  assert.equal(posts.p.caption, ''); assert.equal(posts.p.mediaUrl, '');
+  assert.deepEqual(posts.p.likes, ['alice']);
+  assert.deepEqual(Object.keys(posts.p.comments), ['one']);
+  assert.equal(posts.p.comments.one.text, ''); assert.equal(posts.p.comments.one.timestamp, 0);
+});

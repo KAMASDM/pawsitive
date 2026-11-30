@@ -1,12 +1,15 @@
 import { interactWithPost } from "../../services/profileData";
-import React, { useState, useEffect } from 'react';
+import { normaliseStoryPost } from '../../domain/storyData.mjs';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiHeart, FiMessageCircle, FiX, FiSend, FiMoreVertical, FiTrash2, FiShare2 } from 'react-icons/fi';
 import { FaHeart } from 'react-icons/fa';
 import { ref, update, push, remove, get } from 'firebase/database';
 import { database } from '../../firebase';
 
-const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) => {
+const PostCard = ({ post: rawPost, pet, owner, isOwner, currentUser, isModal, onClose }) => {
+  const post = useMemo(() => normaliseStoryPost(rawPost, rawPost?.id) || { id: rawPost?.id, caption: '', mediaUrl: '', mediaType: 'image', timestamp: 0, likes: [], comments: {} }, [rawPost]);
+  const [shareError, setShareError] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [comments, setComments] = useState([]);
@@ -16,6 +19,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
   const [shareCopied, setShareCopied] = useState(false);
 
   const handleShare = async () => {
+    setShareError('');
     const profileUrl = pet?.slug
       ? `${window.location.origin}/pet/${pet.slug}`
       : window.location.href;
@@ -28,21 +32,22 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
         await navigator.share({ title: pet?.name, text: shareText, url: profileUrl });
       } catch (_) { /* user cancelled */ }
     } else {
-      await navigator.clipboard.writeText(profileUrl).catch(() => {});
-      setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2000);
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(profileUrl);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      } catch { setShareError('Sharing isn’t available here. Open the pet’s profile to copy its link.'); }
     }
   };
 
   useEffect(() => {
     // Check if current user has liked this post
-    if (currentUser && post.likes) {
-      setIsLiked(post.likes.includes(currentUser.uid));
-    }
+    setIsLiked(Boolean(currentUser && post.likes.includes(currentUser.uid)));
     setLikesCount(post.likes?.length || 0);
 
     // Load comments
-    if (post.comments) {
+    {
       const commentsArray = Object.entries(post.comments).map(([id, comment]) => ({
         id,
         ...comment
@@ -93,6 +98,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
     if (!currentUser) return;
 
     const comment = comments.find(c => c.id === commentId);
+    if (!comment) return;
     if (comment.userId !== currentUser.uid && !isOwner) {
       alert('You can only delete your own comments');
       return;
@@ -117,6 +123,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
   };
 
   const formatTimestamp = (timestamp) => {
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return 'Date unavailable';
     const date = new Date(timestamp);
     const now = new Date();
     const diffInSeconds = Math.floor((now - date) / 1000);
@@ -129,7 +136,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
     return date.toLocaleDateString();
   };
 
-  const PostContent = () => (
+  const renderPostContent = () => (
     <div className={`bg-white ${!isModal ? 'rounded-xl shadow-sm' : ''}`}>
       {/* Post Header */}
       <div className="p-4 flex items-center justify-between border-b border-violet-100 bg-violet-50/60 rounded-t-xl">
@@ -148,6 +155,8 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
           <div className="relative">
             <button
               onClick={() => setShowMenu(!showMenu)}
+              aria-label="Post options"
+              aria-expanded={showMenu}
               className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
               <FiMoreVertical className="w-5 h-5" />
@@ -169,7 +178,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
 
       {/* Post Media */}
       <div className="relative">
-        {post.mediaType === 'video' ? (
+        {post.mediaUrl && (post.mediaType === 'video' ? (
           <video
             src={post.mediaUrl}
             controls
@@ -181,7 +190,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
             alt={post.caption}
             className="w-full max-h-[600px] object-contain bg-gray-50"
           />
-        )}
+        ))}
       </div>
 
       {/* Post Actions */}
@@ -189,7 +198,9 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
         <div className="flex items-center space-x-4 mb-3">
           <button
             onClick={handleLike}
-            className="flex items-center space-x-1 group"
+            aria-label={`${isLiked ? 'Unlike' : 'Like'} ${pet.name}’s post`}
+            aria-pressed={isLiked}
+            className="app-icon-button flex items-center space-x-1 group"
           >
             {isLiked ? (
               <FaHeart className="w-6 h-6 text-red-500" />
@@ -199,7 +210,9 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
           </button>
           <button
             onClick={() => setShowComments(!showComments)}
-            className="flex items-center space-x-1 group"
+            aria-label={`${showComments ? 'Hide' : 'Show'} comments`}
+            aria-expanded={showComments}
+            className="app-icon-button flex items-center space-x-1 group"
           >
             <FiMessageCircle className="w-6 h-6 text-gray-700 group-hover:text-violet-600 transition-colors" />
           </button>
@@ -216,6 +229,7 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
           </button>
         </div>
 
+        {shareError && <p role="status" className="app-caption mb-3">{shareError}</p>}
         {/* Likes Count */}
         <p className="font-semibold text-sm text-gray-900 mb-2">
           {likesCount} {likesCount === 1 ? 'like' : 'likes'}
@@ -275,10 +289,13 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
               onChange={(e) => setNewComment(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleComment()}
               placeholder="Add a comment..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+              aria-label="Add a comment"
+              maxLength={2000}
+              className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
             />
             <button
               onClick={handleComment}
+              aria-label="Send comment"
               disabled={!newComment.trim()}
               className="p-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -323,14 +340,14 @@ const PostCard = ({ post, pet, owner, isOwner, currentUser, isModal, onClose }) 
                 <FiX className="w-5 h-5" />
               </button>
             </div>
-            <PostContent />
+            {renderPostContent()}
           </motion.div>
         </motion.div>
       </AnimatePresence>
     );
   }
 
-  return <PostContent />;
+  return renderPostContent();
 };
 
 export default PostCard;

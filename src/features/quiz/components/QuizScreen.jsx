@@ -1,3 +1,5 @@
+import { PageHeader } from '../../../components/UI/AppUI';
+import { trackProductEvent } from '../../../services/productAnalytics';
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -85,7 +87,6 @@ export default function QuizScreen() {
     if (screen !== "finished" || !user || !quiz) return;
     setSaving(true);
     const xpEarned = quizXP(score);
-    const weekId = getWeekId();
     const saveData = async () => {
       const batch = writeBatch(db);
 
@@ -149,6 +150,7 @@ export default function QuizScreen() {
       });
 
       await batch.commit();
+      trackProductEvent('quiz_completed', 'learn');
     };
 
     saveData().finally(() => {
@@ -204,15 +206,7 @@ export default function QuizScreen() {
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center px-6">
           <div className="w-full max-w-lg bg-white rounded-3xl shadow-sm border border-slate-100 p-8 text-center">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-4xl mb-5 shadow-lg shadow-indigo-200 mx-auto"
-            >
-              🧠
-            </motion.div>
-            <h1 className="text-2xl font-black text-slate-800">{quiz.title}</h1>
-            <p className="text-gray-500 text-sm mt-1">{quiz.topic} · {quiz.difficulty || "medium"} difficulty</p>
+            <PageHeader eyebrow="A little learning together" title={quiz.title} description={`${quiz.topic} · ${quiz.difficulty || 'medium'} difficulty`} />
             <div className="mt-6 grid grid-cols-3 gap-3 w-full max-w-xs mx-auto">
               {[
                 { icon: "❓", label: `${total} Questions` },

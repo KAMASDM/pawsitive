@@ -5,11 +5,19 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 // Eagerly loaded — tiny, always needed on first paint
 import Landing from "./components/Landing/Landing";
 const Login = lazy(() => import("./components/Login/Login"));
+const Onboarding = lazy(() => import('./components/Onboarding/Onboarding'));
 const Family = lazy(() => import("./components/Today/Family"));
 const Today = lazy(() => import("./components/Today/Today"));
 const Copilot = lazy(() => import("./components/Copilot/Copilot"));
 const CareBrief = lazy(() => import("./components/Today/CareBrief"));
 const CareHome = lazy(() => import("./components/Today/CareHome"));
+const CareWorkspace = lazy(() => import('./components/Today/CareWorkspace'));
+const Reminders = lazy(() => import('./components/Today/Reminders'));
+const Community = lazy(() => import('./components/Community/Community'));
+const PetActivities = lazy(() => import('./components/Today/PetActivities'));
+const Learn = lazy(() => import('./components/Today/Learn'));
+const MapsBootstrap = lazy(() => import('./components/Resources/MapsBootstrap'));
+const Saved = lazy(() => import('./components/Today/Saved'));
 const RecordImport = lazy(() => import('./features/growth/RecordImport'));
 const SafetyCard = lazy(() => import('./features/growth/SafetyCard'));
 const WeeklyCard = lazy(() => import('./features/growth/WeeklyCard'));
@@ -24,10 +32,13 @@ import NotFound from "./components/NotFound/NotFound";
 import PR from "./components/PR/PR";
 import ScrollToTop from "./UI/ScrollToTop";
 import UpdateNotification from "./components/PWA/UpdateNotification";
+import ConnectionStatus from "./components/PWA/ConnectionStatus";
 import { PWAUpdateProvider } from "./hooks/usePWAUpdate";
 import RouteLoadBoundary from "./components/Errors/RouteLoadBoundary";
 import GlobalSearch from "./components/Search/GlobalSearch";
 import PawLoader from "./components/Loaders/PawLoader";
+import LaunchSplash from "./components/Loaders/LaunchSplash";
+import CopilotShortcut from "./components/Copilot/CopilotShortcut";
 
 // Lazy-loaded route chunks — only downloaded when the route is visited
 const Home              = lazy(() => import("./components/Home/Home"));
@@ -96,6 +107,7 @@ import { initializeBadgeManagement } from "./services/badgeService";
 import { createPushRegistrationSync } from "./services/pushRegistration.mjs";
 import { initializeForegroundNotifications, requestNotificationPermission } from "./services/notificationService";
 import { auth } from "./firebase";
+import { recordEngagementOpen } from "./services/engagementService";
 import { initializeProductAnalytics, trackProductEvent } from "./services/productAnalytics";
 const NotificationSettings = lazy(() => import("./components/Notifications/NotificationSettings"));
 import { getStoreSlugFromHost } from "./features/ecommerce/services/ecommerceService";
@@ -106,9 +118,12 @@ function AppContent() {
   const location = useLocation();
   const subdomainStoreSlug = getStoreSlugFromHost();
   useEffect(() => initializeProductAnalytics(), []);
+  useEffect(() => { trackProductEvent('feature_opened'); }, [location.pathname]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (['push', 'email'].includes(params.get('notificationSource'))) {
+      if (params.get('notificationId')) recordEngagementOpen(params.get('notificationId'));
+      params.delete('notificationId');
       sessionStorage.setItem('pawppy_notification_open_pending', 'true');
       trackProductEvent('notification_opened').then((recorded) => { if (recorded) sessionStorage.removeItem('pawppy_notification_open_pending'); });
       params.delete('notificationSource');
@@ -130,16 +145,6 @@ function AppContent() {
     window.addEventListener('focus', resumePush);
     document.addEventListener('visibilitychange', resumePush);
 
-    // Check if Google Maps script is already loaded or being loaded
-    if (!window.google && !document.querySelector('script[src*="maps.googleapis.com"]')) {
-      const script = document.createElement("script");
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&libraries=places&loading=async`;
-      script.async = true;
-      script.defer = true;
-      script.id = "google-maps-script";
-      document.body.appendChild(script);
-    }
-
     return () => {
       unsubscribeAuth();
       window.removeEventListener('online', reconnectPush);
@@ -149,6 +154,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    if (["/", "/login", "/onboarding"].includes(location.pathname) || !auth.currentUser) return;
     // Profile is a primary bottom-navigation destination. Warm its route chunk
     // after the first paint so the first tap does not wait for a network fetch.
     const preload = () => { loadProfile().catch(() => {}); };
@@ -158,27 +164,30 @@ function AppContent() {
     }
     const timerId = window.setTimeout(preload, 800);
     return () => window.clearTimeout(timerId);
-  }, []);
+  }, [location.pathname]);
 
   return (
     <div>
+      <LaunchSplash />
       <ScrollToTop />
+      {/^\/(resource|resources|services|place-tagging|lost-and-found)(\/|$)/.test(location.pathname) && <Suspense fallback={null}><MapsBootstrap /></Suspense>}
       <UpdateNotification />
       {location.pathname !== "/" && <GlobalSearch />}
       <div className="app-frame flex flex-col">
         <Header />
-        <main id="app-content" className={`flex-grow ${["/", "/login"].includes(location.pathname) ? "" : "app-main"}`}>
+        <ConnectionStatus />
+        <main id="app-content" className={`flex-grow ${["/", "/login", "/onboarding"].includes(location.pathname) ? "" : "app-main"}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0 }}
+              initial={location.pathname === "/" ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{
                 duration: 0.18,
                 ease: [0.25, 0.46, 0.45, 0.94],
               }}
-              className={`app-route ${["/", "/login"].includes(location.pathname) ? "" : "app-feature-theme"}`}
+              className={`app-route ${["/", "/login", "/onboarding"].includes(location.pathname) ? "" : "app-feature-theme"}`}
             >
               <Suspense fallback={<PawLoader fullScreen />}>
                 {subdomainStoreSlug ? (
@@ -187,11 +196,24 @@ function AppContent() {
                 <Routes location={location}>
                 <Route path="/" element={<Landing />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/onboarding" element={<PR><Onboarding /></PR>} />
                 <Route path="/today" element={<PR><Today /></PR>} />
                 <Route path="/copilot" element={<PR><Copilot /></PR>} />
                 <Route path="/family" element={<PR><Family /></PR>} />
                 <Route path="/care/:petId/visit" element={<PR><CareBrief /></PR>} />
                 <Route path="/care" element={<PR><CareHome /></PR>} />
+                <Route path="/care/:petId" element={<PR><CareWorkspace /></PR>} />
+                <Route path="/reminders" element={<PR><Reminders /></PR>} />
+                <Route path="/community" element={<PR><Community /></PR>} />
+                <Route path="/learn/activities" element={<PR><PetActivities /></PR>} />
+                <Route path="/learn/activities/:activityId" element={<PR><PetActivities /></PR>} />
+                <Route path="/learn" element={<PR><Learn /></PR>} />
+                <Route path="/saved" element={<PR><Saved /></PR>} />
+                <Route path="/DogResources" element={<Navigate to="/resource" replace />} />
+                <Route path="/CatResources" element={<Navigate to="/resource" replace />} />
+                <Route path="/resources" element={<Navigate to="/resource" replace />} />
+                <Route path="/services" element={<PR><ResourcesPage /></PR>} />
+                <Route path="/adopt-pets/:petId" element={<PR><AdoptPet /></PR>} />
                 <Route path="/care/:petId/import" element={<PR><RecordImport /></PR>} />
                 <Route path="/care/:petId/safety" element={<PR><SafetyCard /></PR>} />
                 <Route path="/care/:petId/week" element={<PR><WeeklyCard /></PR>} />
@@ -349,11 +371,7 @@ function AppContent() {
             />
             <Route
               path="/contact-us"
-              element={
-                <PR>
-                  <ContactUs />
-                </PR>
-              }
+              element={<ContactUs />}
             />
             <Route
               path="/our-team"
@@ -365,27 +383,15 @@ function AppContent() {
             />
             <Route
               path="/privacy-policy"
-              element={
-                <PR>
-                  <PrivacyPolicy />
-                </PR>
-              }
+              element={<PrivacyPolicy />}
             />
             <Route
               path="/terms-and-conditions"
-              element={
-                <PR>
-                  <TermsAndConditions />
-                </PR>
-              }
+              element={<TermsAndConditions />}
             />
             <Route
               path="/cookie-policy"
-              element={
-                <PR>
-                  <CookiePolicy />
-                </PR>
-              }
+              element={<CookiePolicy />}
             />
             <Route
               path="/test-notifications"
@@ -433,6 +439,7 @@ function AppContent() {
             </motion.div>
           </AnimatePresence>
         </main>
+        <CopilotShortcut />
       </div>
       <Footer />
     </div>

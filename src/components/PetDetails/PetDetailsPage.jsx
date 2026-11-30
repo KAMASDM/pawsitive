@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import { trackProductEvent } from "../../services/productAnalytics";
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -500,10 +501,7 @@ const PetDetailsPage = () => {
 
               {/* Pet Basic Info */}
               <div className="p-6">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">{pet.name}</h1>
-                <p className="text-lg text-gray-600 capitalize mb-4">
-                  {pet.breed} • {pet.type}
-                </p>
+                <PageHeader eyebrow="Health & records" title={pet.name} description={[pet.breed, pet.type].filter(Boolean).join(' · ')} />
 
                 <div className="space-y-3">
                   {pet.gender && (

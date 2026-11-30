@@ -3,10 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- OpenAI Ads tracking pixel -->
+  <script>
+    !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
+    oaiq("init",{pixelId:"Xys7HbvNkEhB8txNwFYdqb",debug:true});
+  </script>
   <link rel="icon" href="/paw-icon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-v2.png" sizes="64x64" type="image/png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f5f2" />
+  <meta name="theme-color" content="#f7f6f2" />
+
+  <!-- Critical artwork: Vite fingerprints both responsive candidates. -->
+  <link rel="preload" as="image" href="/src/assets/landing/pawppy-companions-720.webp" imagesrcset="/src/assets/landing/pawppy-companions-720.webp 720w, /src/assets/landing/pawppy-companions-v2.webp 1254w" imagesizes="(max-width: 767px) calc(100vw - 64px), 540px" fetchpriority="high" />
 
   <!-- Primary Meta Tags -->
   <title>Pawppy - Pet Parent Operating System</title>
@@ -56,7 +64,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #f6f5f2;
+      background: #f8f5fc;
     }
   </style>
 </head>

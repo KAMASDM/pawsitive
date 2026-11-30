@@ -6,7 +6,7 @@ export function dataSnapshot(value, key = null) {
   return { key, exists: () => value !== null && value !== undefined && (typeof value !== 'object' || Object.keys(value).length > 0), val: () => value, forEach: (callback) => Object.entries(value || {}).some(([id, item]) => callback(dataSnapshot(item, id)) === true) };
 }
 
-export const publicProfile = async (ownerId, petId) => (await httpsCallable(functions, 'getPublicPetProfile')({ ownerId, petId })).data;
+export const publicProfile = async (ownerId, petId) => (await httpsCallable(functions, 'getPublicPetProfile', { timeout: 20000 })({ ownerId, petId })).data;
 
 export function subscribeMyConversations(callback, onError) {
   let active = true;

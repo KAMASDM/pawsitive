@@ -9,11 +9,18 @@ import { Sheet } from '../UI/AppUI';
 let openSearch = null;
 export const triggerSearch = event => { event?.currentTarget?.focus({ preventScroll: true }); openSearch?.(); };
 const QUICK_LINKS = [
+  { label: 'Find nearby', detail: 'Walkers, hospitals, groomers and pet profiles', path: '/discover', keywords: 'discovery discover neighbourhood neighbor profiles' },
+  { label: 'Pet walkers', detail: 'Find dog walking services in your area', path: '/resource?service=walker', keywords: 'walk walker walkers walking dog' },
+  { label: 'Activities for your pet', detail: 'Simple ideas for time together', path: '/learn/activities', keywords: 'play walk activity activities enrichment exercise' },
+  { label: 'Reminders', detail: 'Routines and saved health dates', path: '/reminders', keywords: 'reminder due complete' },
+  { label: 'Community & stories', detail: 'Shared stories and your pet’s memories', path: '/community', keywords: 'community posts photos video memories' },
+  { label: 'Learn together', detail: 'Quizzes and useful guidance', path: '/learn', keywords: 'learn education help' },
+  { label: 'Saved places & pets', detail: 'Return to saved adoption listings and services', path: '/saved', keywords: 'saved favorites bookmarks' },
   { label: 'Today’s care', detail: 'Daily routines for your pets', path: '/today', keywords: 'routine complete water meal' },
   { label: 'Care records', detail: 'Health, weight and expenses', path: '/care', keywords: 'health vaccination medication vet' },
   { label: 'Sitter handover', detail: 'Shared instructions and emergency contacts', path: '/family/handover', keywords: 'sitter handover feeding instructions emergency' },
   { label: 'Family care', detail: 'Caregivers and shared plans', path: '/family', keywords: 'invite family sitter' },
-  { label: 'Places & services', detail: 'Find vets, stores and services', path: '/resource', keywords: 'vet resource groomer store' },
+  { label: 'Places & services', detail: 'Find vets, stores and services', path: '/resource', keywords: 'vet vets veterinarian veterinary resources resource groomer groomers grooming boarding training pet store stores nearby services' },
   { label: 'Shop', detail: 'Browse pet products', path: '/shop', keywords: 'shop market food toys treats' },
   { label: 'Seller Studio', detail: 'Apply or manage your store', path: '/shop/seller', keywords: 'seller vendor business' },
   { label: 'Breeding connections', detail: 'Profiles available for mating', path: '/nearby-mates', keywords: 'mate mating nearby' },

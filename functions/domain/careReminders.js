@@ -36,6 +36,7 @@ const hashKey = (value) => createHash('sha256').update(value).digest('hex').slic
 const entries = (value) => value && typeof value === 'object' ? Object.entries(value).filter(([, item]) => item && typeof item === 'object') : [];
 
 function categoryFor(type = '') {
+  if (type === 'engagement') return 'engagement';
   if (type === 'routine_briefing') return 'routines';
   if (type.startsWith('vacc')) return 'vaccinations';
   if (type.startsWith('medication')) return 'medications';
@@ -54,6 +55,7 @@ function categoryFor(type = '') {
 
 function channelEnabled(user, channel, type) {
   const prefs = user?.notificationPreferences;
+  if (type === 'engagement' && (channel !== 'push' || prefs?.push?.engagement !== true)) return false;
   if (type === 'routine_briefing' && prefs?.[channel]?.routines !== true) return false;
   return prefs?.[channel]?.enabled !== false && prefs?.[channel]?.[categoryFor(type)] !== false;
 }

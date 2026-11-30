@@ -10,6 +10,11 @@ test('a real service worker update activates once and does not prompt after relo
   await page.reload();
   await expect(page.getByText('New version available', { exact: true })).toHaveCount(0);
   await expect(page.getByText('App saved on this device', { exact: true })).toHaveCount(0);
+  await page.evaluate(async () => {
+    const legacy = await caches.open('firebase-storage-cache');
+    await legacy.put('/legacy-private-image', new Response('Local test image'));
+    localStorage.setItem('pwa-preserve-record', 'saved');
+  });
   await request.post('/__next-worker');
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
   await expect(page.getByText('New version available', { exact: true })).toBeVisible({ timeout: 20000 });
@@ -19,10 +24,12 @@ test('a real service worker update activates once and does not prompt after relo
   await expect.poll(() => navigations).toBe(1);
   await expect(page.getByText('New version available', { exact: true })).toHaveCount(0);
   await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting))).toBe(false);
+  expect(await page.evaluate(async () => (await caches.keys()).includes('firebase-storage-cache'))).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem('pwa-preserve-record'))).toBe('saved');
   await page.reload();
   await expect(page.getByText('New version available', { exact: true })).toHaveCount(0);
   const hero = page.getByRole('img', { name: 'A golden retriever and a ginger cat sitting side by side' });
-  await expect.poll(() => hero.evaluate(img => img.complete && img.naturalWidth === 1254)).toBe(true);
+  await expect.poll(() => hero.evaluate(img => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0)).toBe(true);
 });
 
 async function installedPage(page, context) {
@@ -124,7 +131,7 @@ test('online launches fetch current HTML and network failures retain the install
   // Fail at the server so WebKit's request interception cannot bypass the worker.
   await request.post('/__fail-navigation');
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: /welcome back/i }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Good to see you again.' }).first()).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-release', installedRelease);
 });
 

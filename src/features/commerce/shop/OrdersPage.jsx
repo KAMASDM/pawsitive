@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ClipboardList, PackageCheck, Star } from "lucide-react";
@@ -105,7 +106,7 @@ const ReviewForm = ({ order }) => {
       <button
         disabled={submitting || !rating}
         onClick={handleSubmit}
-        className="mt-3 rounded-full bg-[#20164d] px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+        className="mt-3 rounded-full bg-[var(--app-accent-hover)] px-5 py-2 text-sm font-black text-white disabled:opacity-60"
       >
         {submitting ? "Submitting..." : "Submit review"}
       </button>
@@ -130,21 +131,15 @@ export const OrderDetail = () => {
     }
   };
 
-  if (!order) return <div className="min-h-screen bg-[#f7f4ff] p-5"><div className="mx-auto h-80 max-w-4xl animate-pulse rounded-3xl bg-white" /></div>;
+  if (!order) return <div className="min-h-screen bg-[var(--app-bg)] p-5"><div className="mx-auto h-80 max-w-4xl animate-pulse rounded-3xl bg-white" /></div>;
 
   const tb = order.amounts?.taxBreakdown;
   const hasGstBreakdown = tb && (tb.cgst > 0 || tb.sgst > 0 || tb.igst > 0);
 
   return (
-    <div className="min-h-screen bg-[#f7f4ff] px-4 py-5 pb-28 sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-4xl">
-        <section className="rounded-3xl bg-[#20164d] p-5 text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black">
-            <PackageCheck className="h-4 w-4" /> Order confirmed
-          </span>
-          <h1 className="mt-4 text-3xl font-black">{order.orderNumber}</h1>
-          <p className="mt-2 text-sm text-violet-100">Payment method: Pay on delivery</p>
-        </section>
+    <div className="min-h-screen bg-[var(--app-bg)] px-4 py-5 pb-28 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <PageHeader eyebrow="Order confirmed" icon={PackageCheck} title={order.orderNumber} description="Payment method: Pay on delivery" />
 
         <section className="mt-4 rounded-3xl border border-violet-100 bg-white p-4 shadow-sm">
           <div className="flex flex-wrap gap-2">
@@ -195,7 +190,7 @@ export const OrderDetail = () => {
             )}
             <div className="flex justify-between border-t border-slate-100 pt-2 text-base">
               <span className="font-black">Total</span>
-              <span className="font-black text-[#20164d]">{formatCurrency(order.amounts?.total)}</span>
+              <span className="font-black text-[var(--app-accent-hover)]">{formatCurrency(order.amounts?.total)}</span>
             </div>
           </div>
 
@@ -232,7 +227,7 @@ export const OrderDetail = () => {
 
           {order.fulfillmentStatus === "delivered" && <ReviewForm order={order} />}
         </section>
-      </main>
+      </div>
     </div>
   );
 };
@@ -242,20 +237,15 @@ const OrdersPage = () => {
   useEffect(() => subscribeCustomerOrders(auth.currentUser?.uid, setOrders), []);
 
   return (
-    <div className="min-h-screen bg-[#f7f4ff] px-4 py-5 pb-28 sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-5xl">
-        <section className="mb-5 rounded-3xl bg-[#20164d] p-5 text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black">
-            <ClipboardList className="h-4 w-4" /> Pawppy orders
-          </span>
-          <h1 className="mt-4 text-3xl font-black">My Orders</h1>
-        </section>
+    <div className="min-h-screen bg-[var(--app-bg)] px-4 py-5 pb-28 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader eyebrow="Pawppy orders" icon={ClipboardList} title="My Orders" />
         <div className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-sm">
           {orders.length === 0 ? (
             <div className="p-10 text-center">
               <ClipboardList className="mx-auto h-12 w-12 text-violet-300" />
               <p className="mt-3 font-black text-slate-950">No orders yet</p>
-              <Link to="/shop" className="mt-5 inline-flex rounded-full bg-[#20164d] px-5 py-3 text-sm font-black text-white">
+              <Link to="/shop" className="mt-5 inline-flex rounded-full bg-[var(--app-accent-hover)] px-5 py-3 text-sm font-black text-white">
                 Shop now
               </Link>
             </div>
@@ -271,11 +261,11 @@ const OrdersPage = () => {
                   {order.items?.length || 0} items · {STATUS_LABELS[order.fulfillmentStatus] || order.fulfillmentStatus}
                 </p>
               </div>
-              <p className="font-black text-[#20164d]">{formatCurrency(order.amounts?.total)}</p>
+              <p className="font-black text-[var(--app-accent-hover)]">{formatCurrency(order.amounts?.total)}</p>
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   );
 };

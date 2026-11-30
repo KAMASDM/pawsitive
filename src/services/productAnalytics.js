@@ -1,16 +1,22 @@
 import { readUserSnapshot } from "./profileData";
 import { get, push, ref, serverTimestamp, set, update } from 'firebase/database';
 import { auth, database } from '../firebase';
+import { recordEngagementOpen } from './engagementService';
 
-export const EVENT_NAMES = new Set(['session_started', 'signup_completed', 'pet_created', 'health_record_saved', 'medication_saved', 'notification_setup_succeeded', 'notification_setup_failed', 'notification_opened', 'preferences_saved', 'routine_created', 'routine_completed', 'routine_corrected', 'record_import_started', 'record_import_saved', 'safety_card_enabled', 'safety_card_shared', 'care_invitation_shared', 'care_invitation_accepted', 'handover_saved', 'care_update_saved', 'weekly_card_created', 'weekly_card_shared', 'starter_plan_saved', 'safety_link_signup', 'week_link_signup', 'family_link_signup']);
-const SCREENS = new Set(['login', 'home', 'pets', 'care', 'notifications', 'settings', 'discover', 'shop', 'activity', 'other']);
+export const EVENT_NAMES = new Set(['session_started', 'onboarding_started', 'onboarding_completed', 'onboarding_skipped', 'feature_opened', 'signup_completed', 'pet_created', 'health_record_saved', 'medication_saved', 'notification_setup_succeeded', 'notification_setup_failed', 'notification_opened', 'preferences_saved', 'routine_created', 'routine_completed', 'routine_corrected', 'record_import_started', 'record_import_saved', 'safety_card_enabled', 'safety_card_shared', 'care_invitation_shared', 'care_invitation_accepted', 'handover_saved', 'care_update_saved', 'weekly_card_created', 'weekly_card_shared', 'starter_plan_saved', 'safety_link_signup', 'week_link_signup', 'family_link_signup', 'service_walker_searched', 'service_vet_searched', 'service_grooming_searched', 'service_boarding_searched', 'service_training_searched', 'service_store_searched', 'place_viewed', 'place_saved', 'daily_idea_opened', 'activity_viewed', 'activity_completed', 'quiz_completed', 'memory_created']);
+const SCREENS = new Set(['login', 'home', 'pets', 'care', 'notifications', 'settings', 'discover', 'shop', 'activity', 'learn', 'services', 'community', 'profile', 'family', 'other']);
 let currentUserId = null;
 let enabled = false;
 
 export function analyticsScreen(pathname = window.location.pathname) {
-  if (pathname === '/' || pathname === '/login') return 'login';
+  if (pathname === '/' || pathname === '/login' || pathname === '/onboarding') return 'login';
   if (pathname === '/today') return 'home';
-  if (pathname === '/care' || pathname.startsWith('/care/')) return 'care';
+  if (pathname === '/care' || pathname === '/reminders' || pathname.startsWith('/care/')) return 'care';
+  if (pathname === '/profile') return 'profile';
+  if (pathname === '/family' || pathname.startsWith('/family/')) return 'family';
+  if (pathname === '/community') return 'community';
+  if (pathname === '/learn' || pathname.startsWith('/learn/') || pathname.startsWith('/quiz')) return 'learn';
+  if (/^\/(resource|resources|services)(\/|$)/.test(pathname)) return 'services';
   if (pathname === '/discover') return 'discover';
   if (pathname.startsWith('/my-pets')) return 'pets';
   if (pathname.startsWith('/pet-details')) return 'care';
@@ -80,8 +86,11 @@ export function initializeProductAnalytics() {
       const snapshot = await readUserSnapshot(user.uid);
       if (auth.currentUser?.uid !== user.uid) return;
       enabled = snapshot.val()?.productMeasurementEnabled !== false;
+      const pendingIdea = sessionStorage.getItem('pawppy_engagement_open_pending');
+      if (pendingIdea) recordEngagementOpen(pendingIdea);
       if (snapshot.exists() && !snapshot.val()?.timeZone) await update(ref(database, `users/${user.uid}`), { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
       await trackProductEvent('session_started');
+      await trackProductEvent('feature_opened');
       if (sessionStorage.getItem('pawppy_notification_open_pending')) {
         await trackProductEvent('notification_opened');
         sessionStorage.removeItem('pawppy_notification_open_pending');

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, ref } from 'firebase/database';
 import { Compass, FileHeart, Heart, MapPin, Plus, Search, Users, BookOpen, Award, ChevronRight } from 'lucide-react';
@@ -22,7 +22,7 @@ const features = [
 
 export default function PetSelector() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isPicker = searchParams.get('picker') === 'true';
   const user = auth.currentUser;
   const [pets, setPets] = useState([]);
@@ -33,6 +33,14 @@ export default function PetSelector() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [discoveryPets, setDiscoveryPets] = useState([]);
   const petOps = usePetOperations(pets, setPets);
+  const consumedAddRequest = useRef(false);
+  useEffect(() => {
+    if (searchParams.get('add') !== '1') { consumedAddRequest.current = false; return; }
+    if (isLoading || consumedAddRequest.current) return;
+    consumedAddRequest.current = true;
+    petOps.handleAddPet();
+    setSearchParams(previous => { const next = new URLSearchParams(previous); next.delete('add'); return next; }, { replace: true });
+  }, [isLoading, searchParams, setSearchParams, petOps.handleAddPet]);
 
   useEffect(() => {
     if (!user) return;

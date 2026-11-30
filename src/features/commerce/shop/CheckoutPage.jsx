@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, PackageCheck, Tag, Truck, X } from "lucide-react";
@@ -85,16 +86,9 @@ const CheckoutPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f4ff] px-4 py-5 pb-28 sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-5xl">
-        <div className="mb-5 rounded-3xl bg-[#20164d] p-5 text-white shadow-xl shadow-violet-200/70">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black">
-            <Truck className="h-4 w-4" />
-            Pay on delivery
-          </span>
-          <h1 className="mt-4 text-3xl font-black">Checkout</h1>
-          <p className="mt-2 text-sm text-violet-100">No online payment yet. Your order is confirmed for payment on delivery.</p>
-        </div>
+    <div className="min-h-screen bg-[var(--app-bg)] px-4 py-5 pb-28 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader eyebrow="Pay on delivery" icon={Truck} title="Checkout" description="Your order is confirmed for payment on delivery." />
 
         <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
           <section className="rounded-3xl border border-violet-100 bg-white p-4 shadow-sm">
@@ -212,7 +206,7 @@ const CheckoutPage = () => {
                 )}
                 <div className="flex justify-between border-t border-slate-100 pt-2 text-base">
                   <span className="font-black">Total (est.)</span>
-                  <span className="font-black text-[#20164d]">{formatCurrency(estimate.total)}</span>
+                  <span className="font-black text-[var(--app-accent-hover)]">{formatCurrency(estimate.total)}</span>
                 </div>
                 <p className="text-xs text-slate-400">Final totals are confirmed by the server at checkout.</p>
               </div>
@@ -220,14 +214,14 @@ const CheckoutPage = () => {
               <button
                 disabled={placing || items.length === 0}
                 onClick={submitOrder}
-                className="mt-5 w-full rounded-xl bg-[#20164d] px-4 py-3 text-sm font-black text-white disabled:opacity-60"
+                className="mt-5 w-full rounded-xl bg-[var(--app-accent-hover)] px-4 py-3 text-sm font-black text-white disabled:opacity-60"
               >
                 {placing ? "Placing order..." : "Place pay-on-delivery order"}
               </button>
             </div>
           </aside>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

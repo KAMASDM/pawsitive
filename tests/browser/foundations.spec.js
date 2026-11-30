@@ -87,7 +87,7 @@ test('an authenticated parent can change reminder preferences and opt out of mea
 
 test('sample day is interactive and clearly separate from saved care', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Complete Fresh water for Luna' }).click();
+  await page.getByRole('button', { name: /Fresh water Luna.*08:30/ }).click();
   await expect(page.getByRole('status')).toContainText('2 of 3 sample routines done');
   await page.getByRole('button', { name: 'Luna', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('1 of 1 sample routines done');

@@ -2,6 +2,7 @@
 // Read-only. Use a Firebase RTDB export of productEvents, or explicit Admin credentials.
 const fs = require('node:fs');
 const { summarizeRetention } = require('../functions/domain/retention');
+const { summarizeUsage } = require('../functions/domain/usageMetrics');
 const { summarizeGrowth } = require('../functions/domain/growthMetrics');
 
 async function main() {
@@ -24,6 +25,8 @@ async function main() {
     asOf: new Date(now).toISOString(), cohorts: summarizeRetention(events, now),
     growthDefinition: 'Unique measured accounts per action. Setup denominators include only signups with a fully elapsed 24h window. Shared-link attribution is captured at signup from an allowlisted source; anonymous views are not measured. Opt-outs are excluded.',
     growth: summarizeGrowth(events, now),
+    usageDefinition: 'Last 7 days: unique measured accounts by visited feature, completed action and successful service search. Sessions are distinct per account. Opt-outs and unmeasured visitors are excluded; visits alone do not demonstrate successful use.',
+    usage: summarizeUsage(events, now),
   }, null, 2));
 }
 

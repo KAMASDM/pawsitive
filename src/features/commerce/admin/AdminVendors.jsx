@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiAlertCircle, FiArrowRight, FiSearch, FiShield } from "react-icons/fi";
@@ -86,15 +87,7 @@ export default function AdminVendors() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
-      <section className="bg-slate-950 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-black">
-            <FiShield /> Commerce Admin
-          </span>
-          <h1 className="mt-4 text-4xl font-black">Vendor management</h1>
-          <p className="mt-2 text-slate-300 max-w-2xl">Review applications, documents, notes, and approval workflow status.</p>
-        </div>
-      </section>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8"><PageHeader eyebrow="Commerce Admin" icon={FiShield} title="Vendor management" description="Review applications, documents, notes, and approval workflow status." /></div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {error && (

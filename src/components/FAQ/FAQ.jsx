@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Heart, Shield, Clock, Star, Search, PawPrint, Users, Home, Syringe, MessageCircle, MapPin } from 'lucide-react';
 
@@ -478,31 +479,10 @@ const FAQ = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-purple-50 via-lavender-50 to-violet-100">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-purple-600 to-violet-600 text-white py-8 md:py-16">
-                <div className="max-w-6xl mx-auto px-4 md:px-6 text-center">
-                    <div className="flex justify-center mb-3 md:mb-4">
-                        <Heart className="w-8 h-8 md:w-12 md:h-12 text-pink-200" />
-                    </div>
-                    <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4">
-                        Frequently Asked Questions
-                    </h1>
-                    <p className="text-sm md:text-xl text-purple-100 max-w-2xl mx-auto mb-4 md:mb-8 px-2">
-                        Everything you need to know about using Pawsitive
-                    </p>
-                    
-                    {/* Search Bar */}
-                    <div className="max-w-2xl mx-auto relative">
-                        <Search className="absolute left-3 md:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-purple-400" />
-                        <input
-                            type="text"
-                            placeholder="Search questions..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 md:pl-12 pr-3 md:pr-4 py-3 md:py-4 text-sm md:text-base rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-purple-200 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
-                        />
-                    </div>
-                </div>
+            <div className="max-w-6xl mx-auto px-4 md:px-6 pt-6">
+                <PageHeader eyebrow="A little help, whenever you need it" title="Frequently Asked Questions" description="Everything you need to know about using Pawppy">
+                    <label className="app-search-field"><Search size={20} aria-hidden="true" /><span className="sr-only">Search questions</span><input type="search" placeholder="Search questions..." value={searchQuery} onChange={event => setSearchQuery(event.target.value)} /></label>
+                </PageHeader>
             </div>
 
             {/* Stats Banner */}

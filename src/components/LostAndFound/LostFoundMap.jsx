@@ -1,3 +1,4 @@
+import { waitForMaps } from '../../services/placesService.mjs';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { FaDog, FaCat, FaMapMarkerAlt, FaPhone, FaEnvelope } from 'react-icons/fa';
@@ -52,30 +53,17 @@ const LostFoundMap = ({ onPetClick }) => {
 
   // Check if Google Maps is already loaded (from App.js)
   useEffect(() => {
-    if (window.google && window.google.maps) {
+    const controller = new AbortController();
+    waitForMaps({ signal: controller.signal, places: false, timeout: 10000 }).then(() => {
+      if (controller.signal.aborted) return;
       setIsMapLoaded(true);
       setMapError(false);
-      return;
-    }
-
-    const checkInterval = setInterval(() => {
-      if (window.google && window.google.maps) {
-        setIsMapLoaded(true);
-        setMapError(false);
-        clearInterval(checkInterval);
-      }
-    }, 100);
-
-    const timeout = setTimeout(() => {
-      clearInterval(checkInterval);
+    }).catch(error => {
+      if (error.name === 'AbortError') return;
       setIsMapLoaded(false);
       setMapError(true);
-    }, 10000);
-
-    return () => {
-      clearInterval(checkInterval);
-      clearTimeout(timeout);
-    };
+    });
+    return () => controller.abort();
   }, [mapCheckKey]);
 
   const handleRetryMapLoad = () => {
@@ -264,7 +252,7 @@ const LostFoundMap = ({ onPetClick }) => {
               icon={{
                 path: window.google.maps.SymbolPath.CIRCLE,
                 scale: 10,
-                fillColor: '#3b82f6',
+                fillColor: '#6e59ae',
                 fillOpacity: 1,
                 strokeColor: '#ffffff',
                 strokeWeight: 3,

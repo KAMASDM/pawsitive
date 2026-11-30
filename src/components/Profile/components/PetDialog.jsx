@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import useModalFocus from '../../../hooks/useModalFocus';
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -120,6 +121,8 @@ const PetDialog = ({
   const handleTabChange = onTabChange;
 
   const [isSaving, setIsSaving] = useState(false);
+  const modalRef = useRef(null);
+  useModalFocus(open, modalRef, onClose, isSaving);
   const [locationStatus, setLocationStatus] = useState('');
   const [isDeletingVaccination, setIsDeletingVaccination] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -127,7 +130,7 @@ const PetDialog = ({
   const [otherBreed, setOtherBreed] = useState("");
   const [otherConditions, setOtherConditions] = useState("");
   const [otherAllergies, setOtherAllergies] = useState("");
-  
+
   // Medication dialog states
   const [openMedicationDialog, setOpenMedicationDialog] = useState(false);
   const [editingMedication, setEditingMedication] = useState(null);
@@ -140,12 +143,6 @@ const PetDialog = ({
   const vaccinations = currentPet?.vaccinations || [];
   const medications = currentPet?.medications || [];
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [open]);
 
   useEffect(() => {
     if (currentPet) {
@@ -182,7 +179,7 @@ const PetDialog = ({
   // Validation logic
   const validateField = (fieldName, value) => {
     const errors = {};
-    
+
     switch (fieldName) {
       case 'name':
         if (!value || value.trim() === '') {
@@ -215,7 +212,7 @@ const PetDialog = ({
       default:
         break;
     }
-    
+
     return errors;
   };
 
@@ -227,7 +224,7 @@ const PetDialog = ({
 
   const handleFieldChange = (fieldName, value) => {
     setCurrentPet({ ...currentPet, [fieldName]: value });
-    
+
     if (touched[fieldName]) {
       const errors = validateField(fieldName, value);
       setValidationErrors(prev => {
@@ -246,21 +243,21 @@ const PetDialog = ({
     // Clear previous validation errors
     setValidationErrors({});
     setTouched({});
-    
+
     // Validate required fields
     const nameErrors = validateField('name', currentPet?.name);
     const typeErrors = validateField('type', currentPet?.type);
     const breedErrors = validateField('breed', currentPet?.breed);
     const dobErrors = validateField('dateOfBirth', currentPet?.dateOfBirth);
-    
+
     const allErrors = { ...nameErrors, ...typeErrors, ...breedErrors, ...dobErrors };
-    
+
     if (Object.keys(allErrors).length > 0) {
       setValidationErrors(allErrors);
       setTouched({ name: true, type: true, breed: true, dateOfBirth: true });
       return;
     }
-    
+
     setIsSaving(true);
     try {
       await onSave();
@@ -469,7 +466,7 @@ const PetDialog = ({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div key="pet-dialog-overlay" className="app-feature-theme fixed inset-0 z-[240] bg-black bg-opacity-30 flex items-center justify-center lg:p-4">
+        <div ref={modalRef} role="dialog" aria-modal="true" aria-label={isEditMode ? 'Edit pet details' : 'Add a pet'} key="pet-dialog-overlay" className="app-feature-theme fixed inset-0 z-[240] bg-black bg-opacity-30 flex items-center justify-center lg:p-4">
           <AnimatePresence>
             {showDeleteConfirmation && (
               <motion.div
@@ -580,6 +577,7 @@ const PetDialog = ({
               <button
                 onClick={onClose}
                 disabled={isSaving}
+                aria-label="Close pet editor"
                 className="text-gray-500 hover:text-gray-900 p-2 rounded-full hover:bg-lavender-50 transition-colors disabled:opacity-50"
               >
                 <FiX className="w-5 h-5" />
@@ -1046,7 +1044,7 @@ const PetDialog = ({
                                 <p><strong>Frequency:</strong> {medication.frequency.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())}</p>
                                 {medication.nextDose && (
                                   <p className="flex items-center gap-1">
-                                    <strong>Next Dose:</strong> 
+                                    <strong>Next Dose:</strong>
                                     <span className="text-blue-600">📅 {new Date(medication.nextDose).toLocaleDateString()}</span>
                                   </p>
                                 )}
@@ -1409,7 +1407,7 @@ const PetDialog = ({
           </motion.div>
         </div>
       )}
-      
+
       {/* Medication Dialog */}
       <MedicationDialog
         open={openMedicationDialog}

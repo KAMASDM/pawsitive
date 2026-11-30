@@ -66,3 +66,21 @@
   .today-week-card { padding: 22px; }
 }
 @media(max-width: 360px) { .today-add-routine { font-size: 12px; padding: 8px; gap: 4px; } .care-task-time { font-size: 11px; margin-left: 0; } }
+.today-welcome { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 32px; border-radius: 28px; background: linear-gradient(115deg,var(--app-tint),#faf5ff 70%,var(--app-coral-tint)); margin-bottom: 24px; }
+.today-welcome .app-page-heading { margin: 0; }
+.today-welcome .app-page-description { margin-top: 10px; }
+.today-welcome-mark { display: grid; place-items: center; flex-shrink: 0; width: 72px; height: 72px; border-radius: 25px; color: var(--app-accent); background: #ffffffa1; transform: rotate(-8deg); }
+.today-pet-filter { border-radius: 18px; padding: 12px 18px 12px 12px; min-height: 74px; }
+.today-pet-filter .pet-avatar { width: 46px; height: 46px; }
+.today-pet-filter small { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 400; color: var(--app-muted); margin-top: 4px; }
+.today-pet-add { background: var(--app-tint); color: var(--app-accent); }
+.today-week-card { background: var(--app-tint); border-color: var(--app-line); }
+@media(max-width:767px) { .today-welcome { padding: 24px; gap: 12px; } .today-welcome-mark { width: 48px; height: 48px; border-radius: 17px; } .today-welcome-mark svg { width: 28px; height: 28px; } .today-welcome .app-page-description { font-size: 13px; } }
+@media(max-width:767px) {
+  .today-home > .feature-links { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .today-home > .feature-links .feature-link { align-items: center; padding: 14px 6px; text-align: center; border-radius: 18px; }
+  .today-home > .feature-links .feature-link > span { width: 40px; height: 40px; margin-bottom: 10px; }
+  .today-home > .feature-links strong { font-size: 10px; line-height: 1.5; }
+}
+
+.today-welcome:has(.page-overview) { display: block; }

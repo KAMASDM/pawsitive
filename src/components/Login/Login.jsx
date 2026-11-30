@@ -1,31 +1,27 @@
 import { trackSignupCompletion } from "../../services/productAnalytics";
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { auth, signInWithPopup, googleProvider } from "../../firebase";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { auth, signInWithPopup, googleProvider, database } from "../../firebase";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "firebase/auth";
 import { ref, get, set } from "firebase/database";
-import { database } from "../../firebase";
 import { sendWelcomeEmail } from "../../services/notificationService";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaGoogle, FaPaw } from "react-icons/fa";
-import { FiMail, FiLock, FiUser, FiArrowRight, FiCheck } from "react-icons/fi";
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Heart, LockKeyhole, Mail, PawPrint, ShieldCheck, UserRound, Users } from "lucide-react";
+import { FaGoogle } from "react-icons/fa";
+import { AuthField, PawppyBrand, PublicButton, PublicNotice } from "../UI/PublicUI";
+import { authDestination, authErrorMessage, authUrl } from "./authNavigation.mjs";
+import heroImage from "../../assets/landing/pawppy-companions-v2.webp";
+import "./Login.css";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     const source = new URLSearchParams(window.location.search).get('source');
     if (['safety', 'week', 'family'].includes(source)) {
       try { sessionStorage.setItem('pawppy_share_source', JSON.stringify({ source, at: Date.now() })); } catch { /* Joining still works. */ }
     }
   }, []);
-  const next = new URLSearchParams(window.location.search).get("next");
-  let destination = '/today';
-  if (next?.startsWith('/')) {
-    try {
-      const url = new URL(next, window.location.origin);
-      if (url.origin === window.location.origin && !['/', '/login'].includes(url.pathname)) destination = url.pathname + url.search + url.hash;
-    } catch { /* Invalid return links fall back to Today. */ }
-  }
+  const destination = authDestination(location.search, window.location.origin);
   const [isLogin, setIsLogin] = useState(new URLSearchParams(window.location.search).get('signup') !== '1');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
@@ -34,6 +30,15 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const updateOnline = () => setOnline(navigator.onLine);
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+    return () => { window.removeEventListener('online', updateOnline); window.removeEventListener('offline', updateOnline); };
+  }, []);
+  useEffect(() => setIsLogin(new URLSearchParams(location.search).get('signup') !== '1'), [location.search]);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [savedPassword, setSavedPassword] = useState(""); // Store password temporarily for resend
@@ -55,6 +60,7 @@ const Login = () => {
         dateOfBirth: '',
         createdAt: Date.now(),
         isNewUser: true, // Flag for showing tour
+        onboarding: { version: 1, status: 'new' },
         hasCompletedTour: false,
         notificationPreferences: {
           email: {
@@ -75,7 +81,14 @@ const Login = () => {
       };
 
       await set(userRef, { ...userData, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
-      sessionStorage.setItem('pawppy_signup_pending', user.uid);
+      try {
+        window.oaiq?.("measure", "registration_completed", { type: "customer_action" }, {
+          event_id: `registration_${user.uid}`,
+        });
+      } catch (error) {
+        console.warn('Registration conversion tracking failed:', error);
+      }
+      try { sessionStorage.setItem('pawppy_signup_pending', user.uid); } catch { /* Measurement storage must not block signup. */ }
       trackSignupCompletion(user.uid);
 
 
@@ -95,6 +108,7 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     setError("");
+    isShowingVerification.current = true;
     try {
       const result = await signInWithPopup(auth, googleProvider);
       await createUserProfile(result.user);
@@ -103,8 +117,8 @@ const Login = () => {
       // Navigate to pet-first landing after login
       navigate(destination);
     } catch (error) {
-      console.error("Error during Google sign in:", error);
-      setError(error.message || "Failed to sign in with Google");
+      isShowingVerification.current = false;
+      setError(authErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -148,7 +162,7 @@ const Login = () => {
       } else if (error.code === 'auth/invalid-email') {
         setError("Invalid email address");
       } else {
-        setError(error.message || "Failed to sign in");
+        setError(authErrorMessage(error));
       }
     } finally {
       setLoading(false);
@@ -175,7 +189,7 @@ const Login = () => {
       // Send email verification
       await sendEmailVerification(result.user);
 
-      console.log("Verification email sent to:", email);
+
 
       // Save credentials before clearing
       const userEmail = email;
@@ -207,7 +221,7 @@ const Login = () => {
       } else if (error.code === 'auth/invalid-email') {
         setError("Invalid email address");
       } else {
-        setError(error.message || "Failed to create account");
+        setError(authErrorMessage(error));
       }
     } finally {
       setLoading(false);
@@ -224,7 +238,7 @@ const Login = () => {
       if (!result.user.emailVerified) {
         await sendEmailVerification(result.user);
         setSuccessMessage("Verification email sent! Please check your inbox.");
-        console.log("Resent verification email to:", verificationEmail);
+
       } else {
         setSuccessMessage("Email already verified! You can now sign in.");
         setTimeout(() => {
@@ -251,10 +265,7 @@ const Login = () => {
     try {
       await sendPasswordResetEmail(auth, email);
       setSuccessMessage("Password reset email sent! Check your inbox.");
-      setTimeout(() => {
-        setShowForgotPassword(false);
-        setSuccessMessage("");
-      }, 3000);
+
     } catch (error) {
       console.error("Error sending reset email:", error);
       if (error.code === 'auth/user-not-found') {
@@ -262,7 +273,7 @@ const Login = () => {
       } else if (error.code === 'auth/invalid-email') {
         setError("Invalid email address");
       } else {
-        setError(error.message || "Failed to send reset email");
+        setError(authErrorMessage(error));
       }
     } finally {
       setLoading(false);
@@ -281,338 +292,79 @@ const Login = () => {
     return unsubscribe;
   }, [navigate, destination]);
 
-  return <div className="login-page min-h-screen px-4 py-8 flex flex-col items-center">
-    <a href="/" className="font-bold text-2xl text-violet-800 flex items-center gap-2 mb-8"><FaPaw /> pawppy</a>
-    <div className="w-full max-w-md"><AnimatePresence mode="wait">
-            {showVerificationMessage ? (
-              <motion.div
-                key="verification-message"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="app-panel login-panel"
-              >
-                <div className="text-center">
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full mb-6 shadow-lg"
-                  >
-                    <FiMail className="text-white text-4xl" />
-                  </motion.div>
+  const changeMode = (login) => {
+    setIsLogin(login);
+    setShowPassword(false);
+    setError('');
+    setSuccessMessage('');
+    navigate(authUrl(location.search, !login), { replace: true });
+  };
+  const backToLogin = () => {
+    isShowingVerification.current = false;
+    setShowVerificationMessage(false);
+    setShowForgotPassword(false);
+    setSavedPassword('');
+    setVerificationEmail('');
+    changeMode(true);
+  };
 
-                  <h2 className="text-3xl font-bold text-gray-900 mb-2">Verify Your Email</h2>
-                  <p className="text-gray-600 mb-6">
-                    We've sent a verification link to<br />
-                    <span className="font-semibold text-violet-600">{verificationEmail}</span>
-                  </p>
-
-                  <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 mb-6 text-left">
-                    <p className="text-sm text-gray-700 mb-2 font-semibold">
-                      Next steps:
-                    </p>
-                    <ol className="text-sm text-gray-600 space-y-2 list-decimal list-inside">
-                      <li>Check your email inbox (and spam folder)</li>
-                      <li>Click the verification link in the email</li>
-                      <li>Return here and sign in to your account</li>
-                    </ol>
-                  </div>
-
-                  {successMessage && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-4 flex items-center justify-center"
-                    >
-                      <FiCheck className="mr-2" />
-                      {successMessage}
-                    </motion.div>
-                  )}
-
-                  {error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4"
-                    >
-                      {error}
-                    </motion.div>
-                  )}
-
-                  <div className="space-y-3">
-                    <button
-                      onClick={() => {
-                        isShowingVerification.current = false; // Reset ref
-                        setShowVerificationMessage(false);
-                        setSavedPassword(""); // Clear saved password
-                        setVerificationEmail("");
-                        setIsLogin(true);
-                        setError("");
-                        setSuccessMessage("");
-                      }}
-                      className="w-full bg-gradient-to-r from-violet-600 to-purple-600 text-white py-4 rounded-xl font-semibold hover:from-violet-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                    >
-                      Back to Login
-                    </button>
-
-                    <button
-                      onClick={handleResendVerification}
-                      disabled={loading}
-                      className="w-full border-2 border-violet-600 text-violet-600 py-4 rounded-xl font-semibold hover:bg-violet-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {loading ? "Sending..." : "Resend Verification Email"}
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-gray-500 mt-6">
-                    Didn't receive the email? Check your spam folder or click resend.
-                  </p>
-                </div>
-              </motion.div>
-            ) : showForgotPassword ? (
-              <motion.div
-                key="forgot-password"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="app-panel login-panel"
-              >
-                <button
-                  onClick={() => setShowForgotPassword(false)}
-                  className="text-violet-600 hover:text-violet-700 mb-6 flex items-center font-medium"
-                >
-                  <FiArrowRight className="mr-2 rotate-180" />
-                  Back to login
-                </button>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Reset Password</h2>
-                <p className="text-gray-600 mb-6">Enter your email to receive a reset link</p>
-
-                {successMessage && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-4 flex items-center"
-                  >
-                    <FiCheck className="mr-2" />
-                    {successMessage}
-                  </motion.div>
-                )}
-
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4"
-                  >
-                    {error}
-                  </motion.div>
-                )}
-
-                <form onSubmit={handleForgotPassword} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-                        <FiMail />
-                      </div>
-                      <input
-                        type="email" aria-label="Email Address" autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all"
-                        placeholder="you@example.com"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-gradient-to-r from-violet-600 to-purple-600 text-white py-4 rounded-xl font-semibold hover:from-violet-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                  >
-                    {loading ? "Sending..." : "Send Reset Link"}
-                  </button>
-                </form>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="auth-form"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="app-panel login-panel"
-              >
-                {/* Mobile Logo Already shown in header */}
-                <div className="lg:flex hidden justify-center mb-6">
-                  <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-4 rounded-2xl shadow-lg">
-                    <FaPaw className="text-white text-3xl" />
-                  </div>
-                </div>
-
-                <div className="mb-4 lg:mb-6 text-center lg:text-left">
-                  <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-1 lg:mb-2">
-                    {isLogin ? "Welcome Back!" : "Get Started"}
-                  </h2>
-                  <p className="text-sm lg:text-base text-gray-600">
-                    {isLogin ? "Sign in to manage your pets" : "Create your free account"}
-                  </p>
-                </div>
-
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 lg:py-3 rounded-xl mb-4 text-sm"
-                  >
-                    {error}
-                  </motion.div>
-                )}
-
-                <form onSubmit={isLogin ? handleEmailLogin : handleEmailSignup} className="space-y-3 lg:space-y-4">
-                  {!isLogin && (
-                    <div>
-                      <label className="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-2">
-                        Full Name
-                      </label>
-                      <div className="relative">
-                        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-                          <FiUser />
-                        </div>
-                        <input
-                          type="text" aria-label="Full Name" autoComplete="name"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          className="w-full pl-12 pr-4 py-3 lg:py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all"
-                          placeholder="John Doe"
-                          required={!isLogin}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-2">
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-                        <FiMail />
-                      </div>
-                      <input
-                        type="email" aria-label="Email Address" autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 lg:py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all"
-                        placeholder="you@example.com"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-2">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-                        <FiLock />
-                      </div>
-                      <input
-                        type="password" aria-label="Password" autoComplete={isLogin ? "current-password" : "new-password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 lg:py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all"
-                        placeholder="••••••••"
-                        required
-                        minLength={6}
-                      />
-                    </div>
-                  </div>
-
-                  {isLogin && (
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setShowForgotPassword(true)}
-                        className="text-xs lg:text-sm text-violet-600 hover:text-violet-700 font-medium"
-                      >
-                        Forgot password?
-                      </button>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="app-button w-full"
-                  >
-                    {loading ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                        Processing...
-                      </div>
-                    ) : (
-                      <>
-                        {isLogin ? "Sign In" : "Create Account"}
-                        <FiArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-                      </>
-                    )}
-                  </button>
-                </form>
-
-                <div className="relative my-4 lg:my-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200"></div>
-                  </div>
-                  <div className="relative flex justify-center text-xs lg:text-sm">
-                    <span className="px-4 bg-white text-gray-500 font-medium">Or continue with</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleGoogleLogin}
-                  disabled={loading}
-                  className="w-full bg-white border-2 border-gray-200 text-gray-700 py-3 lg:py-4 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center group shadow-sm hover:shadow"
-                >
-                  <FaGoogle className="mr-2 text-red-500 group-hover:scale-110 transition-transform" />
-                  Continue with Google
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/vendor/register")}
-                  className="mt-3 w-full bg-violet-50 border-2 border-violet-100 text-violet-700 py-3 lg:py-4 rounded-xl font-semibold hover:bg-violet-100 transition-all flex items-center justify-center group"
-                >
-                  Register as a Vendor
-                  <FiArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </button>
-
-                <div className="mt-4 lg:mt-6 text-center">
-                  <button
-                    onClick={() => {
-                      setIsLogin(!isLogin);
-                      setError("");
-                    }}
-                    className="text-sm lg:text-base text-gray-600 hover:text-violet-600 font-medium transition-colors"
-                  >
-                    {isLogin ? (
-                      <>
-                        Don't have an account? <span className="text-violet-600">Sign up</span>
-                      </>
-                    ) : (
-                      <>
-                        Already have an account? <span className="text-violet-600">Sign in</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence><p className="text-xs text-slate-500 text-center mt-6">By creating an account, you agree to our <a className="underline" href="/terms-and-conditions">terms</a>. Read our <a className="underline" href="/privacy-policy">privacy policy</a>, including optional product measurement.</p></div>
+  return <div className="auth-page public-surface">
+    <header className="auth-header"><PawppyBrand /><Link to="/" className="auth-back-home"><ArrowLeft size={16} aria-hidden="true" />Back to Pawppy</Link></header>
+    <div className="auth-layout">
+      <aside className="auth-story" aria-label="Life with Pawppy">
+        <div className="auth-story-copy"><p className="auth-eyebrow"><PawPrint size={16} aria-hidden="true" /> FOR YOUR FAVOURITE LITTLE SOULS</p><h2>A happier everyday.<br /><span>Together.</span></h2><p>The routines, the records, the people who care.<br />One happy place for life with your pets.</p></div>
+        <div className="auth-story-art"><img src={heroImage} width="1254" height="1254" alt="" /><Heart className="auth-art-heart" size={40} aria-hidden="true" /></div>
+        <div className="auth-story-features"><span><Heart size={20} aria-hidden="true" />Care & records</span><span><Users size={20} aria-hidden="true" />Your care team</span><span><ShieldCheck size={20} aria-hidden="true" />You’re in control</span></div>
+      </aside>
+      <section className="auth-form-area" aria-labelledby="auth-title">
+        <div className="auth-panel">
+          {!online && <PublicNotice error>You’re offline. You can keep filling this in. Reconnect before continuing.</PublicNotice>}
+          {showVerificationMessage ? <>
+            <span className="auth-state-icon"><Mail size={30} aria-hidden="true" /></span>
+            <p className="auth-eyebrow">YOUR ACCOUNT IS CREATED</p>
+            <h1 id="auth-title">One little inbox check.</h1>
+            <p className="auth-description">We’ve sent a verification link to <strong className="auth-email">{verificationEmail}</strong>. Verify your email to finish signing in.</p>
+            <ol className="auth-next-steps"><li><span>1</span>Check your inbox and spam folder.</li><li><span>2</span>Open the verification link.</li><li><span>3</span>Come back here and sign in.</li></ol>
+            <PublicNotice>{successMessage}</PublicNotice><PublicNotice error>{error}</PublicNotice>
+            <div className="auth-state-actions"><PublicButton onClick={backToLogin} disabled={loading}>Back to Login</PublicButton><PublicButton variant="secondary" arrow={false} onClick={handleResendVerification} disabled={loading || !online} busy={loading}>{loading ? 'Sending…' : 'Resend Verification Email'}</PublicButton></div>
+            <p className="auth-reassurance"><Check size={16} aria-hidden="true" />Add your pet after you sign in. No rush.</p>
+          </> : showForgotPassword ? <>
+            <button type="button" className="auth-text-button auth-back" disabled={loading} onClick={backToLogin}><ArrowLeft size={17} aria-hidden="true" />Back to login</button>
+            <span className="auth-state-icon"><LockKeyhole size={28} aria-hidden="true" /></span>
+            <h1 id="auth-title">Let’s get you back in.</h1>
+            <p className="auth-description">Enter your account email and we’ll send you a password reset link.</p>
+            <PublicNotice>{successMessage}</PublicNotice><PublicNotice error>{error}</PublicNotice>
+            <form className="auth-form" onSubmit={handleForgotPassword} aria-busy={loading}>
+              <AuthField label="Email Address" icon={Mail} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required disabled={loading} />
+              <PublicButton type="submit" disabled={loading || !online} busy={loading} arrow={!loading}>{loading ? 'Sending…' : 'Send Reset Link'}</PublicButton>
+            </form>
+            {successMessage && <p className="auth-reassurance">Check your inbox and spam folder. You can return to sign in whenever you’re ready.</p>}
+          </> : <>
+            <p className="auth-eyebrow">{isLogin ? 'YOUR LITTLE WORLD AWAITS' : 'A LITTLE CARE STARTS HERE'}</p>
+            <h1 id="auth-title">{isLogin ? 'Good to see you again.' : <>Welcome to your<br />pet’s happy place.</>}</h1>
+            <p className="auth-description">{isLogin ? 'Sign in for a little less to remember, and more time together.' : 'Create your free account. Your first pet and their daily routine can come next.'}</p>
+            <PublicNotice error>{error}</PublicNotice>
+            <PublicButton className="auth-google" variant="secondary" arrow={false} onClick={handleGoogleLogin} disabled={loading || !online}><FaGoogle size={19} aria-hidden="true" />Continue with Google</PublicButton>
+            <div className="auth-divider"><span>or continue with email</span></div>
+            <form className="auth-form" onSubmit={isLogin ? handleEmailLogin : handleEmailSignup} aria-busy={loading}>
+              <fieldset disabled={loading}>
+                {!isLogin && <AuthField label="Full Name" icon={UserRound} type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" required />}
+                <AuthField label="Email Address" icon={Mail} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+                <AuthField label="Password" icon={LockKeyhole} type={showPassword ? 'text' : 'password'} autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder={isLogin ? 'Your password' : 'Create a password'} required minLength={isLogin ? undefined : 6} hint={!isLogin ? 'At least 6 characters. Make it something only you know.' : undefined}
+                  trailing={<button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(previous => !previous)}>{showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}</button>} />
+                {isLogin && <button type="button" className="auth-text-button auth-forgot" onClick={() => { setError(''); setSuccessMessage(''); setShowForgotPassword(true); }}>Forgot password?</button>}
+                {!isLogin && <p className="auth-legal">By creating an account, you agree to our <Link to="/terms-and-conditions" target="_blank" rel="noreferrer">Terms</Link>. Read our <Link to="/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</Link>, including optional product measurement.</p>}
+                <PublicButton type="submit" disabled={loading || !online} busy={loading}>{loading ? 'Processing…' : isLogin ? 'Sign In' : 'Create Account'}</PublicButton>
+              </fieldset>
+            </form>
+            <p className="auth-mode-switch">{isLogin ? 'New to Pawppy?' : 'Already have an account?'} <button type="button" className="auth-text-button" disabled={loading} onClick={() => changeMode(!isLogin)}>{isLogin ? 'Sign up' : 'Sign in'}</button></p>
+            <p className="auth-reassurance"><ShieldCheck size={16} aria-hidden="true" />No pet setup or permissions needed to get started.</p>
+            <div className="auth-vendor"><span>Here for your pet business?</span><Link to="/vendor/register">Register as a Vendor<ArrowRight size={15} aria-hidden="true" /></Link></div>
+          </>}
+        </div>
+      </section>
+    </div>
+    <footer className="auth-footer"><span>A little care. A lot of love.</span><nav aria-label="Support and legal"><Link to="/contact-us">Help</Link><Link to="/privacy-policy">Privacy</Link><Link to="/terms-and-conditions">Terms</Link></nav></footer>
   </div>;
 };
 export default Login;

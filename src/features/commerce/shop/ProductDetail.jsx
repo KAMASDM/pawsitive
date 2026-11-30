@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Package, ShieldCheck, ShoppingCart, Star, Store, Truck } from "lucide-react";
@@ -123,7 +124,7 @@ const ProductDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f7f4ff] p-4">
+      <div className="min-h-screen bg-[var(--app-bg)] p-4">
         <div className="mx-auto max-w-6xl animate-pulse space-y-4">
           <div className="h-10 w-32 rounded-full bg-violet-100" />
           <div className="grid gap-5 lg:grid-cols-2">
@@ -137,20 +138,20 @@ const ProductDetail = () => {
 
   if (!product) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f4ff] p-4">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--app-bg)] p-4">
         <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
           <Package className="mx-auto h-12 w-12 text-violet-300" />
           <h1 className="mt-3 text-xl font-black text-slate-950">Product not found</h1>
-          <Link to="/shop" className="mt-5 inline-flex rounded-full bg-[#20164d] px-5 py-3 text-sm font-black text-white">Browse shop</Link>
+          <Link to="/shop" className="mt-5 inline-flex rounded-full bg-[var(--app-accent-hover)] px-5 py-3 text-sm font-black text-white">Browse shop</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f4ff] pb-28">
+    <div className="min-h-screen bg-[var(--app-bg)] pb-28">
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
         <Link to="/shop" className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm">
           <ArrowLeft className="h-4 w-4" />
           Shop
@@ -175,7 +176,7 @@ const ProductDetail = () => {
               </span>
               <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">{product.category}</span>
             </div>
-            <h1 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">{product.title}</h1>
+            <PageHeader eyebrow={product.category || 'For your pet'} title={product.title} />
             <p className="mt-3 flex items-center gap-2 text-sm font-bold text-slate-500">
               <Store className="h-4 w-4" />
               {product.vendorStoreSlug
@@ -187,7 +188,7 @@ const ProductDetail = () => {
                 <StarRow value={product.avgRating} count={product.reviewCount} />
               </div>
             )}
-            <p className="mt-5 text-4xl font-black text-[#20164d]">{formatCurrency(product.price)}</p>
+            <p className="mt-5 text-4xl font-black text-[var(--app-accent-hover)]">{formatCurrency(product.price)}</p>
             {product.compareAtPrice > product.price && (
               <p className="mt-1 text-sm font-bold text-slate-400 line-through">{formatCurrency(product.compareAtPrice)}</p>
             )}
@@ -203,7 +204,7 @@ const ProductDetail = () => {
                       type="button"
                       onClick={() => setSelectedVariantId(variant.id)}
                       className={`rounded-full px-4 py-2 text-sm font-black ${
-                        selectedVariantId === variant.id ? "bg-[#20164d] text-white" : "bg-slate-100 text-slate-700"
+                        selectedVariantId === variant.id ? "bg-[var(--app-accent-hover)] text-white" : "bg-slate-100 text-slate-700"
                       }`}
                     >
                       {variant.name}
@@ -228,7 +229,7 @@ const ProductDetail = () => {
               <button
                 type="button"
                 onClick={addToCart}
-                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#20164d] px-5 py-3 text-sm font-black text-white sm:mt-0 sm:self-end"
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--app-accent-hover)] px-5 py-3 text-sm font-black text-white sm:mt-0 sm:self-end"
               >
                 <ShoppingCart className="h-4 w-4" />
                 {added ? "Added to cart" : "Add to cart"}
@@ -245,7 +246,7 @@ const ProductDetail = () => {
         </div>
 
         <ReviewsSection productId={product.id} />
-      </main>
+      </div>
     </div>
   );
 };

@@ -11,7 +11,7 @@ test('a missing entry script offers recovery before React can start', async ({ p
   await expect(page.getByRole('button', { name: 'Reload app' })).toBeVisible();
   await page.unroute('**/assets/index-*.js');
   await page.getByRole('button', { name: 'Reload app' }).click();
-  await expect(page.getByRole('heading', { name: /Less to remember/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your pet’s world/ })).toBeVisible();
   await expect(page.locator('#startup-recovery')).toBeHidden();
 });
 

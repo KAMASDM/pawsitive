@@ -111,7 +111,7 @@ const WeightTracker = ({ pet, onUpdate }) => {
             </div>
             <div>
               <h3 className="text-sm opacity-90">Current Weight</h3>
-              <p className="text-3xl font-bold">{currentWeight} kg</p>
+              <p className="text-3xl font-bold">{currentWeight > 0 ? `${currentWeight} kg` : 'No entry yet'}</p>
             </div>
           </div>
           <button
@@ -136,7 +136,7 @@ const WeightTracker = ({ pet, onUpdate }) => {
               <span className="text-xs opacity-90">Change</span>
             </div>
             <p className="text-lg font-bold">
-              {weightChange > 0 ? '+' : ''}{weightChange.toFixed(1)} kg
+              {previousWeight ? `${weightChange > 0 ? '+' : ''}${weightChange.toFixed(1)} kg` : 'Not enough entries'}
             </p>
           </div>
 
@@ -210,8 +210,8 @@ const WeightTracker = ({ pet, onUpdate }) => {
               {/* Gradient definition */}
               <defs>
                 <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#3b82f6" />
-                  <stop offset="100%" stopColor="#06b6d4" />
+                  <stop offset="0%" stopColor="var(--app-accent)" />
+                  <stop offset="100%" stopColor="#ad97d4" />
                 </linearGradient>
               </defs>
             </svg>

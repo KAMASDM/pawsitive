@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiArrowRight, FiCheck, FiFileText, FiSave, FiUploadCloud } from "react-icons/fi";
@@ -146,7 +147,7 @@ export default function VendorOnboarding() {
     <div className="min-h-screen bg-lavender-50 pb-28">
       <section className="bg-white border-b border-violet-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <h1 className="text-2xl font-black text-slate-900">Vendor onboarding</h1>
+          <PageHeader eyebrow="Set up your Pawppy store" title="Vendor onboarding" description="Work through your business details and documents before submitting for review." />
           <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">
             {steps.map((item, index) => (
               <button

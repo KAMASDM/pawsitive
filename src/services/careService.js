@@ -1,9 +1,10 @@
 import { get, push, ref, runTransaction, serverTimestamp, set, update } from 'firebase/database';
 import { auth, database } from '../firebase';
-import { nextCareRecord, ROUTINE_KINDS } from '../domain/care.mjs';
+import { careDate, nextCareRecord, ROUTINE_KINDS } from '../domain/care.mjs';
 import { trackProductEvent } from './productAnalytics';
 
 export async function createRoutine({ petId, title, kind, time, startDate }) {
+  if (!navigator.onLine) throw new Error('Reconnect to save a routine. Your draft is still here.');
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('Sign in to save a routine.');
   if (!title.trim() || title.trim().length > 80 || !ROUTINE_KINDS[kind] || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('Choose a care activity and a valid time.');
@@ -12,10 +13,12 @@ export async function createRoutine({ petId, title, kind, time, startDate }) {
 }
 
 export async function setRoutineActive(id, active) {
+  if (!navigator.onLine) throw new Error('Reconnect to change this routine.');
   await update(ref(database, `careRoutines/${auth.currentUser.uid}/${id}`), { active });
 }
 
 export async function recordCare(day, task, status, ownerId = auth.currentUser.uid) {
+  if (!navigator.onLine) throw new Error('Reconnect to record care.');
   const uid = auth.currentUser.uid;
   const occurrence = ref(database, `careDays/${ownerId}/${day}/${task.id}`);
   await get(occurrence);
@@ -26,11 +29,18 @@ export async function recordCare(day, task, status, ownerId = auth.currentUser.u
   return result.committed;
 }
 
-export async function createFirstPet(name, type) {
+export async function createFirstPet(name, type, details = {}) {
+  if (!navigator.onLine) throw new Error('Reconnect to save your pet. Your draft is still here.');
   const uid = auth.currentUser.uid;
   const id = crypto.randomUUID();
   if (!name.trim() || name.trim().length > 60 || !['Dog', 'Cat', 'Other'].includes(type)) throw new Error('Enter your pet’s name and type.');
-  await update(ref(database), { [`petOwners/${id}`]: uid, [`userPets/${uid}/${id}`]: { id, userId: uid, name: name.trim(), type, privacy: { isPrivate: true, commentsDisabled: false }, createdAt: serverTimestamp() } });
+  const optional = {};
+  if (typeof details.breed === 'string' && details.breed.trim()) optional.breed = details.breed.trim().slice(0, 80);
+  if (details.dateOfBirth) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(details.dateOfBirth) || !Number.isFinite(Date.parse(details.dateOfBirth)) || new Date(details.dateOfBirth).toISOString().slice(0, 10) !== details.dateOfBirth || details.dateOfBirth > careDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone)) throw new Error('Choose a valid date of birth that is not in the future.');
+    optional.dateOfBirth = details.dateOfBirth;
+  }
+  await update(ref(database), { [`petOwners/${id}`]: uid, [`userPets/${uid}/${id}`]: { id, userId: uid, name: name.trim(), type, ...optional, privacy: { isPrivate: true, commentsDisabled: false }, createdAt: serverTimestamp() } });
   trackProductEvent('pet_created', 'pets');
   return id;
 }

@@ -1,0 +1,7 @@
+.copilot-shortcut { position: fixed; right: 28px; bottom: 28px; z-index: 85; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px 19px; border: 1px solid #b4a1d1; border-radius: 100px; background: #6e59ae; color: white; box-shadow: 0 6px 25px #49316b30; transition: background .15s,transform .15s; }
+.copilot-shortcut:hover { background: #5d4d9b; transform: translateY(-2px); }
+.copilot-shortcut > span { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.copilot-shortcut small { display: block; margin-top: 3px; font-size: 9px; font-weight: 400; opacity: .9; }
+.copilot-shortcut:focus-visible { outline: 3px solid var(--app-accent); outline-offset: 4px; }
+@media(max-width:767px) { .copilot-shortcut { bottom: calc(104px + env(safe-area-inset-bottom,0px)); right: 18px; padding: 13px; min-height: 52px; width: 52px; justify-content: center; } .copilot-shortcut > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; } }
+@media(prefers-reduced-motion:reduce) { .copilot-shortcut { transition: none; } }

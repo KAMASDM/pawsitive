@@ -57,6 +57,7 @@ export function PWAUpdateProvider({ children }) {
   const registrationRef = useRef(null);
   const registrationPromise = useRef(null);
   const checkingRef = useRef(null);
+  const queuedCheckRef = useRef(false);
   const updatingRef = useRef(null);
   const activatedUpdate = useRef(false);
   const remoteUpdate = useRef(false);
@@ -160,7 +161,20 @@ export function PWAUpdateProvider({ children }) {
       sync();
     };
     const check = () => {
-      if (!document.hidden && navigator.onLine) checkForUpdates().catch(() => {});
+      if (document.hidden || !navigator.onLine) return;
+      // A focus/pageshow event may arrive after an in-flight check read the
+      // old release. Queue one follow-up instead of losing that new signal.
+      if (checkingRef.current) {
+        if (!queuedCheckRef.current) {
+          queuedCheckRef.current = true;
+          checkingRef.current.catch(() => {}).then(() => {
+            queuedCheckRef.current = false;
+            if (!disposed) check();
+          });
+        }
+        return;
+      }
+      checkForUpdates().catch(() => {});
     };
     registration.addEventListener('updatefound', watch);
     navigator.serviceWorker.addEventListener('controllerchange', controlled);

@@ -1,17 +1,23 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { PageHeader } from '../UI/AppUI';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GoogleMap, Marker, Circle, DirectionsRenderer, useJsApiLoader } from '@react-google-maps/api';
+import { GoogleMap, Marker, Circle, DirectionsRenderer } from '@react-google-maps/api';
 import { FaArrowLeft, FaPhone, FaStar, FaMapMarkerAlt, FaClock, FaGlobe, FaDirections, FaHeart, FaShare, FaRegHeart, FaMapPin, FaRoute } from 'react-icons/fa';
+import { trackProductEvent } from '../../services/productAnalytics';
 import MapStatusCard from '../../UI/MapStatusCard';
+import { auth, database } from '../../firebase';
+import { onValue, ref, set } from 'firebase/database';
 
-const libraries = ['places'];
+import { placesRequest, waitForMaps } from '../../services/placesService.mjs';
 
 const ResourceDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const [resource, setResource] = useState(null);
+    const backToSearch = () => location.state?.searchPath ? navigate(-1) : navigate('/resource');
+    useEffect(() => { trackProductEvent('place_viewed', 'services'); }, [id]);
+    const [resource, setResource] = useState(location.state?.resource || null);
     const [placeDetails, setPlaceDetails] = useState(null);
     const [loading, setLoading] = useState(true);
     const [userLocation, setUserLocation] = useState(null);
@@ -19,16 +25,26 @@ const ResourceDetail = () => {
     const [showDirections, setShowDirections] = useState(false);
     const [activeTab, setActiveTab] = useState('overview');
     const [isFavorite, setIsFavorite] = useState(false);
+    const [favoriteBusy, setFavoriteBusy] = useState(false);
+    const [favoriteNotice, setFavoriteNotice] = useState('');
+    useEffect(() => onValue(ref(database, `users/${auth.currentUser.uid}/savedPlaces/${id}`), snapshot => setIsFavorite(snapshot.exists()), () => setFavoriteNotice('Saved places could not be loaded.')), [id]);
+    const [detailsError, setDetailsError] = useState('');
+    const [detailAttempt, setDetailAttempt] = useState(0);
     const [selectedPhoto, setSelectedPhoto] = useState(null);
     const [travelMode, setTravelMode] = useState('DRIVING');
+    const routeRequest = useRef(null);
+    useEffect(() => () => routeRequest.current?.abort(), []);
 
-    const { isLoaded, loadError } = useJsApiLoader({
-        googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-        libraries,
-        preventGoogleFontsLoading: true,
-        async: true,
-        defer: true,
-    });
+    const [isLoaded, setIsLoaded] = useState(false);
+    const [loadError, setLoadError] = useState(null);
+    useEffect(() => {
+        const controller = new AbortController();
+        setLoadError(null);
+        waitForMaps({ signal: controller.signal }).then(() => setIsLoaded(true)).catch(error => {
+            if (!controller.signal.aborted) setLoadError(error);
+        });
+        return () => controller.abort();
+    }, [detailAttempt]);
 
     const mapContainerStyle = {
         width: '100%',
@@ -36,153 +52,59 @@ const ResourceDetail = () => {
         borderRadius: '16px'
     };
 
-    // Get user location
-    useEffect(() => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setUserLocation({
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    });
-                },
-                (error) => console.error('Error getting location:', error)
-            );
-        }
-    }, []);
+    // Ask only when the person chooses directions from their location.
+    const requestUserLocation = () => {
+        if (!navigator.geolocation) { setFavoriteNotice('Location is unavailable. Use the provider address in your maps app.'); return; }
+        navigator.geolocation.getCurrentPosition(position => setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude }), () => setFavoriteNotice('Your location could not be found. You can still contact the provider or use their address.'), { timeout: 10000 });
+    };
 
-    const fetchPlaceDetails = useCallback((placeId) => {
-        if (!window.google || !isLoaded) {
-            console.log('Google Maps not loaded yet');
-            return;
-        }
-
-        const service = new window.google.maps.places.PlacesService(
-            document.createElement('div')
-        );
-
-        const request = {
-            placeId: placeId,
-            fields: [
-                'name',
-                'formatted_address',
-                'formatted_phone_number',
-                'international_phone_number',
-                'website',
-                'rating',
-                'user_ratings_total',
-                'reviews',
-                'photos',
-                'opening_hours',
-                'geometry',
-                'types',
-                'price_level',
-                'url',
-                'vicinity',
-                'editorial_summary'
-            ]
-        };
-
-        service.getDetails(request, (place, status) => {
-            if (status === window.google.maps.places.PlacesServiceStatus.OK) {
-                setPlaceDetails(place);
-                if (!resource) {
-                    setResource({
-                        place_id: placeId,
-                        name: place.name,
-                        formatted_address: place.formatted_address,
-                        geometry: place.geometry,
-                        rating: place.rating,
-                        user_ratings_total: place.user_ratings_total
-                    });
-                }
-            }
-            setLoading(false);
-        });
-    }, [resource, isLoaded]);
-
-    // Load resource from location state or fetch from Places API
     useEffect(() => {
         if (!isLoaded) return;
-        
-        if (location.state?.resource) {
-            setResource(location.state.resource);
-            fetchPlaceDetails(location.state.resource.place_id);
-        } else {
-            // If no state, fetch from Places API using place_id
-            fetchPlaceDetails(id);
-        }
-    }, [id, location.state, isLoaded, fetchPlaceDetails]);
+        const controller = new AbortController();
+        setLoading(true); setDetailsError(''); setPlaceDetails(null);
+        setResource(location.state?.resource || null);
+        setDirections(null); setShowDirections(false);
+        const service = new window.google.maps.places.PlacesService(document.createElement('div'));
+        placesRequest(done => service.getDetails({
+            placeId: id,
+            fields: ['name', 'formatted_address', 'formatted_phone_number', 'international_phone_number', 'website', 'rating', 'user_ratings_total', 'reviews', 'photos', 'opening_hours', 'geometry', 'types', 'price_level', 'url', 'vicinity', 'editorial_summary'],
+        }, done), { signal: controller.signal }).then(place => {
+            if (controller.signal.aborted) return;
+            if (!place) { setDetailsError('This place could not be found. Try searching again.'); return; }
+            setPlaceDetails(place);
+            setResource({ place_id: id, name: place.name, formatted_address: place.formatted_address || '', geometry: place.geometry, rating: place.rating, user_ratings_total: place.user_ratings_total });
+        }).catch(error => {
+            if (!controller.signal.aborted) setDetailsError(error.message);
+        }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        return () => controller.abort();
+    }, [id, location.state?.resource, isLoaded, detailAttempt]);
 
-    // Calculate directions
     const calculateDirections = useCallback(() => {
-        console.log('calculateDirections called');
-        console.log('userLocation:', userLocation);
-        console.log('resource:', resource);
-        console.log('resource.geometry:', resource?.geometry);
-        console.log('placeDetails:', placeDetails);
-        console.log('placeDetails.geometry:', placeDetails?.geometry);
-        console.log('isLoaded:', isLoaded);
-        console.log('window.google:', window.google);
-        
-        // Use placeDetails.geometry if resource.geometry is not available
+        routeRequest.current?.abort();
         const geometry = resource?.geometry || placeDetails?.geometry;
-        
-        if (!userLocation || !geometry?.location) {
-            console.log('Missing userLocation or geometry location');
-            console.log('userLocation:', userLocation);
-            console.log('geometry:', geometry);
-            return;
-        }
-
-        if (!window.google || !isLoaded) {
-            console.log('Google Maps not loaded');
-            return;
-        }
-
+        if (!userLocation || !geometry?.location || !window.google || !isLoaded) return;
+        const controller = new AbortController();
+        routeRequest.current = controller;
         const directionsService = new window.google.maps.DirectionsService();
-
-        const resourceLat = typeof geometry.location.lat === 'function' 
-            ? geometry.location.lat() 
-            : geometry.location.lat;
-        const resourceLng = typeof geometry.location.lng === 'function' 
-            ? geometry.location.lng() 
-            : geometry.location.lng;
-
-        console.log('Requesting directions:', {
+        const point = geometry.location;
+        setFavoriteNotice('Finding a route…');
+        placesRequest(done => directionsService.route({
             origin: userLocation,
-            destination: { lat: resourceLat, lng: resourceLng },
-            travelMode: travelMode
-        });
-
-        const request = {
-            origin: userLocation,
-            destination: {
-                lat: resourceLat,
-                lng: resourceLng
-            },
-            travelMode: window.google.maps.TravelMode[travelMode]
-        };
-
-        directionsService.route(request, (result, status) => {
-            console.log('Directions result:', status, result);
-            if (status === 'OK') {
-                setDirections(result);
-                setShowDirections(true);
-                console.log('Directions set successfully');
-            } else {
-                console.error('Directions request failed:', status);
-            }
+            destination: { lat: typeof point.lat === 'function' ? point.lat() : point.lat, lng: typeof point.lng === 'function' ? point.lng() : point.lng },
+            travelMode: window.google.maps.TravelMode[travelMode],
+        }, done), { signal: controller.signal }).then(result => {
+            if (controller.signal.aborted) return;
+            if (!result?.routes?.[0]?.legs?.[0]) throw new Error('No route');
+            setDirections(result); setShowDirections(true); setFavoriteNotice('');
+        }).catch(error => {
+            if (!controller.signal.aborted) setFavoriteNotice('A route could not be found. Try another travel mode or open Google Maps.');
         });
     }, [userLocation, resource, placeDetails, travelMode, isLoaded]);
 
-    // Automatically show route on page load with DRIVING mode
     useEffect(() => {
-        if (userLocation && (resource || placeDetails) && isLoaded && !directions) {
-            console.log('Auto-calculating directions on page load');
-            calculateDirections();
-        }
-    }, [userLocation, resource, placeDetails, isLoaded, directions, calculateDirections]);
+        calculateDirections();
+        return () => routeRequest.current?.abort();
+    }, [calculateDirections]);
 
     const calculateDistance = () => {
         const geometry = resource?.geometry || placeDetails?.geometry;
@@ -213,7 +135,7 @@ const ResourceDetail = () => {
 
     const isOpenNow = () => {
         if (!placeDetails?.opening_hours) return null;
-        return placeDetails.opening_hours.isOpen?.() || placeDetails.opening_hours.open_now;
+        return placeDetails.opening_hours.isOpen?.() ?? placeDetails.opening_hours.open_now ?? null;
     };
 
     const handleShare = async () => {
@@ -229,16 +151,23 @@ const ResourceDetail = () => {
             } else {
                 // Fallback: Copy to clipboard
                 await navigator.clipboard.writeText(window.location.href);
-                alert('Link copied to clipboard!');
+                setFavoriteNotice('Link copied to clipboard.');
             }
         } catch (err) {
-            console.error('Error sharing:', err);
+            if (err.name !== 'AbortError') setFavoriteNotice('The link could not be shared. Please try again.');
         }
     };
 
-    const toggleFavorite = () => {
-        setIsFavorite(!isFavorite);
-        // TODO: Save to Firebase user favorites
+    const toggleFavorite = async () => {
+        if (favoriteBusy || !resource) return;
+        if (!navigator.onLine) { setFavoriteNotice('Reconnect to update saved places.'); return; }
+        setFavoriteBusy(true); setFavoriteNotice('');
+        try {
+            await set(ref(database, `users/${auth.currentUser.uid}/savedPlaces/${id}`), isFavorite ? null : { name: resource.name || placeDetails?.name || 'Saved place', address: resource.formatted_address || placeDetails?.formatted_address || '', savedAt: Date.now() });
+            if (!isFavorite) trackProductEvent('place_saved', 'services');
+            setFavoriteNotice(isFavorite ? 'Place removed from saved.' : 'Place saved. Find it in your profile.');
+        } catch { setFavoriteNotice('Could not update saved places. Please try again.'); }
+        finally { setFavoriteBusy(false); }
     };
 
     if (loadError) {
@@ -247,8 +176,10 @@ const ResourceDetail = () => {
                 <div className="text-center p-8">
                     <div className="text-5xl mb-4">😥</div>
                     <h3 className="text-xl font-bold text-violet-800 mb-2">Error loading maps</h3>
+                    <p role="alert">{loadError.message}</p>
+                    <button className="app-button" onClick={() => setDetailAttempt(value => value + 1)}>Try again</button>
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={backToSearch}
                         className="mt-4 px-6 py-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
                     >
                         Go Back
@@ -274,9 +205,11 @@ const ResourceDetail = () => {
             <div className="min-h-screen bg-gradient-to-br from-violet-50 via-lavender-50 to-indigo-50 flex items-center justify-center">
                 <div className="text-center p-8">
                     <div className="text-5xl mb-4">😥</div>
-                    <h3 className="text-xl font-bold text-violet-800 mb-2">Resource not found</h3>
+                    <h3 className="text-xl font-bold text-violet-800 mb-2">Place details unavailable</h3>
+                    <p role="alert">{detailsError || 'This place could not be found.'}</p>
+                    <button className="app-button" onClick={() => setDetailAttempt(value => value + 1)}>Try again</button>
                     <button
-                        onClick={() => navigate('/resource')}
+                        onClick={backToSearch}
                         className="mt-4 px-6 py-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
                     >
                         Back to Resources
@@ -303,6 +236,7 @@ const ResourceDetail = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-violet-50 via-lavender-50 to-indigo-50 py-6 px-4 relative overflow-hidden">
+            <div className="relative z-10 max-w-7xl mx-auto mb-4"><p role="status" className="app-notice">{favoriteNotice}</p>{detailsError && <div role="alert" className="app-notice app-notice-error">{detailsError} <button className="app-text-button" onClick={() => setDetailAttempt(value => value + 1)}>Try again</button></div>}{!userLocation && <button className="app-text-button" onClick={requestUserLocation}>Use my location for directions</button>}</div>
             {/* Decorative Background */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <motion.div
@@ -325,7 +259,7 @@ const ResourceDetail = () => {
                     animate={{ opacity: 1, y: 0 }}
                 >
                     <button
-                        onClick={() => navigate('/resource')}
+                        onClick={backToSearch}
                         className="text-violet-600 hover:text-violet-800 font-medium transition-colors"
                     >
                         Resources
@@ -342,7 +276,7 @@ const ResourceDetail = () => {
                     transition={{ delay: 0.1 }}
                 >
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={backToSearch}
                         className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-md rounded-full shadow-lg hover:shadow-xl transition-all duration-300 text-violet-700 font-medium"
                     >
                         <FaArrowLeft /> Back
@@ -350,12 +284,16 @@ const ResourceDetail = () => {
                     <div className="flex gap-2">
                         <button
                             onClick={toggleFavorite}
+                            aria-label={isFavorite ? 'Remove saved place' : 'Save place'}
+                            aria-pressed={isFavorite}
+                            disabled={favoriteBusy}
                             className="p-3 bg-white/80 backdrop-blur-md rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
                         >
                             {isFavorite ? <FaHeart className="text-red-500 text-xl" /> : <FaRegHeart className="text-violet-700 text-xl" />}
                         </button>
                         <button
                             onClick={handleShare}
+                            aria-label="Share place"
                             className="p-3 bg-white/80 backdrop-blur-md rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
                         >
                             <FaShare className="text-violet-700 text-xl" />
@@ -375,10 +313,8 @@ const ResourceDetail = () => {
                         {/* Hero Card */}
                         <div className="bg-white/80 backdrop-blur-md rounded-3xl shadow-xl p-6 border border-violet-100">
                             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
-                                <div>
-                                    <h1 className="text-3xl md:text-4xl font-bold text-violet-900 mb-2">
-                                        {resource.name}
-                                    </h1>
+                                <div className="min-w-0 w-full">
+                                    <PageHeader eyebrow="Places & services" title={resource.name} />
                                     <div className="flex items-center gap-3 flex-wrap">
                                         {resource.rating && (
                                             <div className="flex items-center gap-1">
@@ -637,7 +573,7 @@ const ResourceDetail = () => {
                                 <div className="w-full h-[400px]">
                                     <MapStatusCard variant="loading" tone="violet" />
                                 </div>
-                            ) : (
+                            ) : !geometry?.location ? <p className="app-caption">Map location is unavailable for this place. Use the provider address in your maps app.</p> : (
                                 <GoogleMap
                                     mapContainerStyle={mapContainerStyle}
                                     center={mapCenter}
@@ -656,7 +592,7 @@ const ResourceDetail = () => {
                                     <Marker
                                         position={mapCenter}
                                         icon={{
-                                            url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                                            url: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png'
                                         }}
                                     />
 
@@ -665,7 +601,7 @@ const ResourceDetail = () => {
                                         <Marker
                                             position={userLocation}
                                             icon={{
-                                                url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                                                url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
                                             }}
                                         />
                                     )}
@@ -725,7 +661,7 @@ const ResourceDetail = () => {
                                 {/* Show Route Button */}
                                 <button
                                     onClick={() => {
-                                        console.log('Button clicked!');
+
                                         calculateDirections();
                                     }}
                                     disabled={!userLocation}

@@ -32,6 +32,8 @@ import {
 } from "./components";
 import ConversationsList from "./components/ConversationsList";
 import { PageHeader } from "../UI/AppUI";
+import { FeatureLinks } from '../UI/FeatureUI';
+import { Bookmark, Bell, ShoppingBag, Settings2 } from 'lucide-react';
 
 // Memoize components to prevent unnecessary re-renders
 const PetsSection = memo(PetsSectionComponent);
@@ -80,6 +82,12 @@ const ProfileExperience = ({
           <div className="profile-identity-copy"><h2>{user.displayName || 'Pet parent'}</h2><p>{user.email}</p>{locationLabel && <p>{locationLabel}</p>}</div>
           <button type="button" onClick={handleEditProfile} className="app-text-button">Edit account</button>
         </section>
+        <div className="profile-feature-shortcuts"><FeatureLinks label="Account shortcuts" items={[
+          { to: '/saved', icon: Bookmark, title: 'Saved places & pets' },
+          { to: '/reminders', icon: Bell, title: 'Reminders', tone: 'coral' },
+          { to: '/orders', icon: ShoppingBag, title: 'My orders', tone: 'green' },
+          { to: '/settings', icon: Settings2, title: 'Settings' },
+        ]} /></div>
         <motion.nav
           aria-label="Profile sections"
           initial={{ opacity: 0 }}

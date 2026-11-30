@@ -29,6 +29,10 @@ export function usePetOperations(pets, setPets) {
   // ---- Pet handlers ----
 
   const handleAddPet = useCallback(() => {
+    if (currentPet && !isEditMode && (currentPet.name || currentPet.image || currentPet.breed)) {
+      setOpenPetDialog(true);
+      return;
+    }
     setCurrentPet({
       id: crypto.randomUUID(),
       name: "",
@@ -49,7 +53,7 @@ export function usePetOperations(pets, setPets) {
     setIsEditMode(false);
     setTabValue(0);
     setOpenPetDialog(true);
-  }, [user]);
+  }, [user, currentPet, isEditMode]);
 
   const handleEditPet = useCallback((pet, section) => {
     setCurrentPet({ ...pet });
@@ -107,6 +111,7 @@ export function usePetOperations(pets, setPets) {
           : [...prev, petDataWithSlug]
       );
       setOpenPetDialog(false);
+      setCurrentPet(null);
       return petDataWithSlug;
     } catch (error) {
       console.error("Error saving pet:", error);

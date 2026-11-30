@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft, FiCheckCircle, FiExternalLink, FiFileText, FiShield, FiXCircle } from "react-icons/fi";
@@ -131,23 +132,7 @@ export default function AdminVendorDetail() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
-      <section className="bg-slate-950 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
-          <Link to="/admin/vendors" className="text-sm font-black text-slate-300 inline-flex items-center gap-2"><FiArrowLeft /> Vendors</Link>
-          <div className="mt-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-black">
-                <FiShield /> Vendor profile
-              </span>
-              <h1 className="mt-3 text-4xl font-black">{vendor.businessName || "Unnamed vendor"}</h1>
-              <p className="mt-1 text-slate-300">{vendor.legalName || "Legal name pending"} · {vendor.email}</p>
-            </div>
-            <span className="w-fit rounded-full bg-white/10 border border-white/15 px-4 py-2 text-sm font-black">
-              {statusLabels[vendor.status || "pending"]}
-            </span>
-          </div>
-        </div>
-      </section>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"><Link to="/admin/vendors" className="app-text-button mb-3"><FiArrowLeft />Vendors</Link><PageHeader eyebrow="Vendor profile" icon={FiShield} title={vendor.businessName || 'Unnamed vendor'} description={`${vendor.legalName || 'Legal name pending'} · ${vendor.email}`} action={<span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-violet-700">{statusLabels[vendor.status || 'pending']}</span>} /></div>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {(error || message) && (

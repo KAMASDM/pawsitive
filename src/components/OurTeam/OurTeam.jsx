@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import React from "react";
 import { Users, Award, Heart, PawPrint, Star, Globe } from "lucide-react";
 
@@ -36,18 +37,7 @@ const OurTeam = () => {
   return (
     <div className="bg-lavender-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
-            <Users className="h-10 w-10 text-lavender-600 mr-3" />
-            <h2 className="text-3xl font-bold text-lavender-900 sm:text-4xl">
-              Meet Our Team
-            </h2>
-          </div>
-          <p className="mt-4 text-lg text-lavender-700 max-w-3xl mx-auto">
-            Passionate pet lovers dedicated to making Pawppy the best platform
-            for you and your furry friends.
-          </p>
-        </div>
+        <PageHeader eyebrow="The people behind Pawppy" icon={Users} title="Meet Our Team" description="Passionate pet lovers dedicated to making Pawppy the best platform for you and your furry friends." />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           {teamMembers.map((member, index) => (

@@ -11,6 +11,12 @@ const BOOTSTRAP = [
   'https://6aa2a4779dae4a71334fd838--pawppy.netlify.app',
 ];
 const output = path.resolve('build');
+function mergePublished(previous, published) {
+  // A production upload can be an exact clone of the immutable draft recorded
+  // in the manifest. Count that artifact once, preserving the genuinely older release.
+  const sameArtifact = release => published.assets.every(asset => release.assets.includes(asset));
+  return [published, ...previous.filter(release => release.origin !== published.origin && !sameArtifact(release))].slice(0, 2);
+}
 async function fetchFile(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(30000), cache: 'no-store' });
   if (!response.ok) throw new Error(`Asset retention failed: ${response.status} for ${url}`);
@@ -33,6 +39,13 @@ async function main() {
     if (!previous?.length || previous.some(release => !ORIGIN.test(release.origin) || !Array.isArray(release.assets) || !release.assets.length || release.assets.some(asset => !ASSET.test(asset)))) throw new Error('Invalid deployed asset manifest');
   } else {
     previous = await Promise.all(BOOTSTRAP.map(manifestFromWorker));
+  }
+  // Local CLI builds do not have an immutable deploy origin yet. The release
+  // command supplies the actual published origin before copying its assets.
+  if (process.env.PAWPPY_PUBLISHED_DEPLOY_URL) {
+    if (!ORIGIN.test(process.env.PAWPPY_PUBLISHED_DEPLOY_URL)) throw new Error('Invalid published deploy origin');
+    const published = await manifestFromWorker(process.env.PAWPPY_PUBLISHED_DEPLOY_URL);
+    previous = mergePublished(previous, published);
   }
   // Capture this build's assets before copying history, to bound retention.
   const currentAssets = (await fs.readdir(path.join(output, 'assets'))).map(name => `assets/${name}`).filter(name => ASSET.test(name));
@@ -60,4 +73,5 @@ async function main() {
   await fs.writeFile(path.join(output, 'release-assets.json'), JSON.stringify({ releases }, null, 2));
   console.log(`Retained ${retained} assets from ${previous.length} previous releases.`);
 }
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = { mergePublished };

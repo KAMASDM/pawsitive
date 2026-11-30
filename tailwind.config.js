@@ -1,22 +1,30 @@
 const defaultTheme = require("tailwindcss/defaultTheme");
 
+const lavender = {
+  50: "#f8f5fc",
+  100: "#eee7f8",
+  200: "#ded3ef",
+  300: "#c8b8e4",
+  400: "#ad97d4",
+  500: "#7f6ab3",
+  600: "#6e59ae",
+  700: "#5d4d9b",
+  800: "#4a3d7d",
+  900: "#372c5e",
+  950: "#261d43",
+};
+
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: "#f0f4ff",
-          100: "#e0e9ff",
-          200: "#c7d7fe",
-          300: "#a5befa",
-          400: "#839df5",
-          500: "#6279ed",
-          600: "#4c5be0",
-          700: "#3e48c5",
-          800: "#353d9f",
-          900: "#2e357d",
-        },
+        primary: lavender,
+        // Keep legacy blue utility names consistent, including portal dialogs.
+        blue: lavender,
+        indigo: lavender,
+        sky: lavender,
+        cyan: lavender,
         secondary: {
           50: "#fdf2f8",
           100: "#fce8f3",
@@ -77,18 +85,7 @@ module.exports = {
           800: "#991b1b",
           900: "#7f1d1d",
         },
-        lavender: {
-          50: "#f3f1f9",
-          100: "#e8e4f3",
-          200: "#d1cae7",
-          300: "#b9afdb",
-          400: "#a294cf",
-          500: "#8b79c3",
-          600: "#7461b7",
-          700: "#5d4d9b",
-          800: "#4a3d7d",
-          900: "#372c5e",
-        },
+        lavender,
       },
       fontFamily: {
         sans: ["Inter", ...defaultTheme.fontFamily.sans],
@@ -178,7 +175,7 @@ module.exports = {
         "neu-gradient-3":
           "linear-gradient(to bottom right, rgba(255,255,255,0.2), rgba(240,240,240,0.8))",
         "soft-white": "linear-gradient(145deg, #ffffff 0%, #f5f5f5 100%)",
-        "soft-primary": "linear-gradient(145deg, #6279ed 0%, #4c5be0 100%)",
+        "soft-primary": "linear-gradient(145deg, #7f6ab3 0%, #6e59ae 100%)",
         "soft-secondary": "linear-gradient(145deg, #e855a3 0%, #d53f8c 100%)",
       },
       screens: {

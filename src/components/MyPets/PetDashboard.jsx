@@ -1,3 +1,9 @@
+import { PageHeader } from '../UI/AppUI';
+import { PawPrint as PawIcon, Heart as HeartIcon, Stethoscope, BookOpen, Syringe, CalendarDays, PenLine, Link as LinkIcon, MessageCircle, MapPin, House, ShieldCheck, Sparkles, Pill, Leaf } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import '../../styles/redesign.css';
+const PET_ACTION_ICONS = { '✦': Sparkles, '🏥': Stethoscope, '📚': BookOpen, '💉': Syringe, '📅': CalendarDays, '✍️': PenLine, '🔗': LinkIcon, '💕': HeartIcon, '💬': MessageCircle, '🚨': ShieldCheck, '🏠': House, '📍': MapPin, '❤️': HeartIcon, '⌁': ShieldCheck, '🩺': Stethoscope, '🌿': Leaf, '💊': Pill };
+function PetActionIcon({ value }) { const Icon = PET_ACTION_ICONS[value] || PawIcon; return <Icon size={22} aria-hidden="true" />; }
 import { readPetSnapshot, readUserSnapshot } from "../../services/profileData";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -145,7 +151,7 @@ const ActionPill = ({ emoji, icon: Icon, label, badge, onClick, accent }) => (
     <div
       className={`relative w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-active:scale-95 ${accent}`}
     >
-      {emoji && <span className="text-2xl leading-none">{emoji}</span>}
+      {emoji && <span className="text-2xl leading-none"><PetActionIcon value={emoji} /></span>}
       {Icon && <Icon size={22} className="text-white" />}
       {badge > 0 && (
         <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center px-1">
@@ -401,7 +407,7 @@ const JourneySection = ({ journey, compact = false }) => {
     <section className={`rounded-[24px] border p-4 shadow-[0_10px_30px_rgba(76,61,125,0.05)] ${tone.shell}`}>
       <div className="flex items-start gap-3 mb-3.5">
         <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${tone.icon}`}>
-          <span className="text-xl leading-none" aria-hidden="true">{journey.emoji}</span>
+          <span className="text-xl leading-none" aria-hidden="true"><PetActionIcon value={journey.emoji} /></span>
         </div>
         <div className="min-w-0">
           <p className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${tone.eyebrow}`}>{journey.eyebrow}</p>
@@ -422,7 +428,7 @@ const JourneySection = ({ journey, compact = false }) => {
                 {item.badge}
               </span>
             )}
-            <span className="text-xl leading-none" aria-hidden="true">{item.emoji}</span>
+            <span className="text-xl leading-none" aria-hidden="true"><PetActionIcon value={item.emoji} /></span>
             <span className="block text-xs font-bold text-slate-700 mt-2 pr-4">{item.label}</span>
             <span className="block text-[10px] text-slate-400 mt-0.5 leading-snug">{item.detail}</span>
           </button>
@@ -577,7 +583,7 @@ const HealthCenter = ({ open, pet, onClose, onAdd, onEdit, onEditMedical }) => {
                     <div key={record.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span aria-hidden="true">{record.emoji}</span>
+                          <span aria-hidden="true"><PetActionIcon value={record.emoji} /></span>
                           <p className="text-xs font-extrabold text-slate-700">{record.label}</p>
                         </div>
                         <button
@@ -973,15 +979,12 @@ export default function PetDashboard() {
             {pet.image ? (
               <img src={pet.image} alt={pet.name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-5xl select-none">{PET_EMOJI[petType] || "🐾"}</span>
+              <span className="text-5xl select-none"><PawIcon size={40} aria-hidden="true" /></span>
             )}
           </div>
 
           {/* Name & breed */}
-          <h1 className="text-2xl font-bold text-white leading-tight">{pet.name}</h1>
-          <p className="text-violet-200 text-sm mt-0.5 capitalize">
-            {[pet.breed || pet.type, pet.gender].filter(Boolean).join(" · ")}
-          </p>
+          <div className="w-full"><PageHeader eyebrow="Your pet’s world" title={pet.name} description={[pet.breed || pet.type, pet.gender].filter(Boolean).join(' · ')} /></div>
 
           {/* Stats row */}
           <div className="flex gap-4 mt-3 text-white text-center">
@@ -1192,7 +1195,7 @@ export default function PetDashboard() {
                 {pet.image ? (
                   <img src={pet.image} alt={pet.name} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-4xl select-none">{PET_EMOJI[petType] || "🐾"}</span>
+                  <span className="text-4xl select-none"><PawIcon size={40} aria-hidden="true" /></span>
                 )}
               </div>
               <h2 className="text-xl font-bold text-white">{pet.name}</h2>
@@ -1301,20 +1304,7 @@ export default function PetDashboard() {
         {/* Main feed column */}
         <main className="flex-1 min-w-0">
           <div className="mb-7">
-            <div className="flex items-end justify-between mb-4">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-violet-500">Your pet's world</p>
-                <h1 className="text-2xl font-extrabold text-slate-800 mt-1">Everything starts with {pet.name}</h1>
-                <p className="text-sm text-slate-400 mt-1">Care, connection and safety—organised around what you want to do.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpenActions(true)}
-                className="flex-shrink-0 rounded-full bg-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-violet-700"
-              >
-                + Quick add
-              </button>
-            </div>
+            <PageHeader eyebrow="Your pet’s world" title={`Everything starts with ${pet.name}`} description="Care, connection and safety, organised around what you want to do." action={<button type="button" onClick={() => setOpenActions(true)} className="app-button">+ Quick add</button>} />
             <div className="grid grid-cols-3 gap-4 items-start">
               {journeys.map((journey) => (
                 <JourneySection key={journey.tone} journey={journey} compact />
@@ -1352,6 +1342,7 @@ export default function PetDashboard() {
 
   return (
     <>
+      <div className="pet-workspace-shortcuts"><Link className="app-button app-button-secondary" to={`/care/${petId}`}><HeartIcon size={17} />Care overview & timeline</Link><Link className="app-button app-button-secondary" to={`/community?pet=${encodeURIComponent(petId)}`}>Memories & community</Link></div>
       {isDesktop ? desktopLayout : mobileLayout}
 
       <button

@@ -1,0 +1,123 @@
+{
+  "engine": "axe-core 4.10.3",
+  "viewport": "390 × 844",
+  "source": "local development app with emulator fixtures",
+  "scans": {
+    "chromium": [
+      {
+        "route": "/today",
+        "violations": []
+      },
+      {
+        "route": "/care/milo",
+        "violations": []
+      },
+      {
+        "route": "/reminders",
+        "violations": []
+      },
+      {
+        "route": "/discover",
+        "violations": []
+      },
+      {
+        "route": "/community",
+        "violations": []
+      },
+      {
+        "route": "/adopt-pets",
+        "violations": []
+      },
+      {
+        "route": "/resource",
+        "violations": []
+      },
+      {
+        "route": "/learn",
+        "violations": []
+      },
+      {
+        "route": "/saved",
+        "violations": []
+      },
+      {
+        "route": "/shop",
+        "violations": []
+      },
+      {
+        "route": "/cart",
+        "violations": []
+      },
+      {
+        "route": "/settings",
+        "violations": []
+      },
+      {
+        "route": "/notifications",
+        "violations": []
+      },
+      {
+        "route": "/onboarding",
+        "violations": []
+      }
+    ],
+    "webkit": [
+      {
+        "route": "/today",
+        "violations": []
+      },
+      {
+        "route": "/care/milo",
+        "violations": []
+      },
+      {
+        "route": "/reminders",
+        "violations": []
+      },
+      {
+        "route": "/discover",
+        "violations": []
+      },
+      {
+        "route": "/community",
+        "violations": []
+      },
+      {
+        "route": "/adopt-pets",
+        "violations": []
+      },
+      {
+        "route": "/resource",
+        "violations": []
+      },
+      {
+        "route": "/learn",
+        "violations": []
+      },
+      {
+        "route": "/saved",
+        "violations": []
+      },
+      {
+        "route": "/shop",
+        "violations": []
+      },
+      {
+        "route": "/cart",
+        "violations": []
+      },
+      {
+        "route": "/settings",
+        "violations": []
+      },
+      {
+        "route": "/notifications",
+        "violations": []
+      },
+      {
+        "route": "/onboarding",
+        "violations": []
+      }
+    ]
+  }
+}

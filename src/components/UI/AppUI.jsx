@@ -1,10 +1,18 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ChevronRight, PawPrint, X } from 'lucide-react';
+import { Bell, BookOpen, ChevronRight, Compass, Heart, PawPrint, UserRound, Users, X } from 'lucide-react';
+import './PageHeader.css';
 
-export function PageHeader({ eyebrow, title, description, action }) {
-  return <header className="app-page-heading"><div>{eyebrow && <p className="app-eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="app-page-description">{description}</p>}</div>{action}</header>;
+export function PageHeader({ eyebrow, title, description, action, icon, children }) {
+  const label = String(title).toLowerCase();
+  const Icon = icon || (label.includes('discover') || label.includes('places') ? Compass : label.includes('care') || label.includes('health') ? Heart : label.includes('community') || label.includes('family') ? Users : label.includes('profile') ? UserRound : label.includes('reminder') ? Bell : label.includes('learn') || label.includes('activit') ? BookOpen : PawPrint);
+  return <header className="app-page-heading page-overview">
+    <div className="page-overview-meta"><span className="page-overview-mark" aria-hidden="true"><Icon size={18} /></span>{eyebrow && <p className="page-overview-eyebrow">{eyebrow}</p>}</div>
+    <div className="page-overview-title-row"><h1>{title}</h1>{action && <div className="page-overview-action">{action}</div>}</div>
+    {description && <p className="page-overview-description">{description}</p>}
+    {children && <div className="page-overview-content">{children}</div>}
+  </header>;
 }
 
 export function PetAvatar({ pet, className = '' }) {

@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
@@ -105,18 +106,7 @@ const LostAndFound = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="max-w-md mx-auto p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center mb-4"
-            >
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                Lost & Found Pets
-              </h1>
-              <p className="text-gray-600 text-sm">
-                Help reunite pets with their families
-              </p>
-            </motion.div>
+            <PageHeader eyebrow="A helping paw, close to home" title="Lost & Found Pets" description="Help reunite pets with their families." />
 
             {/* Stats Cards */}
             <div className="grid grid-cols-4 gap-2 mb-4">
@@ -217,7 +207,7 @@ const LostAndFound = () => {
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50">
       {/* Desktop Hero Section */}
       <motion.div 
-        className="bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 py-20 relative overflow-hidden"
+        className="bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 py-6 relative overflow-hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
       >
@@ -248,26 +238,7 @@ const LostAndFound = () => {
         />
 
         <div className="max-w-7xl mx-auto px-8 relative z-10">
-          <div className="text-center mb-12">
-            <motion.h1 
-              className="text-5xl lg:text-6xl font-bold mb-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
-                Lost & Found Pets
-              </span>
-            </motion.h1>
-            <motion.p 
-              className="text-xl text-gray-700 max-w-2xl mx-auto"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              Together, we can help reunite pets with their families. Report, search, and spread the word.
-            </motion.p>
-          </div>
+          <PageHeader eyebrow="A helping paw, close to home" title="Lost & Found Pets" description="Together, we can help reunite pets with their families. Report, search and spread the word." />
 
           {/* Stats Grid */}
           <div className="grid grid-cols-4 gap-6 max-w-5xl mx-auto mb-12">

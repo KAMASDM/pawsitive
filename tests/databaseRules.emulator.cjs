@@ -111,3 +111,22 @@ test('private conversations are readable only by participants and cannot be take
   await assertFails(set(ref(bob, `${path}/messages/fake`), { senderId: 'alice', text: 'Forged sender', timestamp: Date.now() }));
   await assertSucceeds(set(ref(bob, `${path}/messages/two`), { senderId: 'bob', text: 'Reply', timestamp: Date.now() }));
 });
+
+test('engagement delivery state is server-only and completed activities are private', async () => {
+  await environment.withSecurityRulesDisabled(async context => {
+    await set(ref(context.database(), 'activityCompletions/alice/2026-11-27/milo/dog-sniff'), { completedAt: 1 });
+    await set(ref(context.database(), 'notificationEngagementState/alice'), { lastSentAt: 1 });
+  });
+  const alice = environment.authenticatedContext('alice').database();
+  const bob = environment.authenticatedContext('bob').database();
+  await assertSucceeds(get(ref(alice, 'activityCompletions/alice')));
+  await assertFails(get(ref(bob, 'activityCompletions/alice')));
+  await assertFails(set(ref(alice, 'activityCompletions/alice/2026-11-27/milo/dog-sniff'), { completedAt: 2 }));
+  await assertFails(get(ref(alice, 'notificationEngagementState/alice')));
+  await assertFails(set(ref(alice, 'notificationEngagementState/alice'), { lastSentAt: 0 }));
+  await assertSucceeds(set(ref(alice, 'productEvents/alice/idea'), { ...event(), name: 'daily_idea_opened', screen: 'home' }));
+  await assertSucceeds(set(ref(alice, 'productEvents/alice/family'), { ...event(), name: 'feature_opened', screen: 'family' }));
+  await assertSucceeds(set(ref(alice, 'productEvents/alice/walker'), { ...event(), name: 'service_walker_searched', screen: 'services' }));
+  await assertSucceeds(set(ref(alice, 'productEvents/alice/service'), { ...event(), name: 'service_grooming_searched', screen: 'services' }));
+  await assertFails(set(ref(alice, 'productEvents/alice/location'), { ...event(), name: 'service_grooming_searched', screen: 'services', city: 'Pune' }));
+});

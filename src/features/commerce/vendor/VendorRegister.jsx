@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiArrowRight, FiCheckCircle, FiShield, FiShoppingBag } from "react-icons/fi";
@@ -34,15 +35,8 @@ export default function VendorRegister() {
 
   return (
     <div className="min-h-screen bg-lavender-50 pb-28">
-      <section className="bg-gradient-to-br from-slate-950 via-violet-800 to-indigo-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-black">
-            <FiShoppingBag /> Pawppy Commerce
-          </span>
-          <h1 className="mt-5 text-4xl sm:text-5xl font-black leading-tight">Sell trusted pet products on Pawppy.</h1>
-          <p className="mt-4 max-w-2xl text-violet-100">
-            Apply as a vendor, complete compliance checks, and launch your store after approval.
-          </p>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader eyebrow="Pawppy Commerce" icon={FiShoppingBag} title="Sell trusted pet products on Pawppy." description="Apply as a vendor, complete compliance checks and launch your store after approval.">
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <button
               onClick={start}
@@ -52,13 +46,13 @@ export default function VendorRegister() {
               {vendorId ? "Continue onboarding" : saving ? "Starting..." : "Register as a vendor"} <FiArrowRight />
             </button>
             {!user && (
-              <Link to="/" className="rounded-full bg-white/10 border border-white/15 text-white px-6 py-3 text-sm font-black inline-flex items-center justify-center">
+              <Link to="/" className="rounded-full bg-white border border-violet-200 text-violet-700 px-6 py-3 text-sm font-black inline-flex items-center justify-center">
                 Sign in first
               </Link>
             )}
           </div>
-          {error && <p className="mt-4 text-sm font-bold text-rose-100">{error}</p>}
-        </div>
+          {error && <p className="mt-4 text-sm font-bold text-rose-700">{error}</p>}
+        </PageHeader>
       </section>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid md:grid-cols-3 gap-4">

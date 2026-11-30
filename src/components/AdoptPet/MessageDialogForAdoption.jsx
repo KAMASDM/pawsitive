@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ref, get, onValue, off, push, set, update } from "firebase/database";
+import { ref, get, onValue, push, set, update } from "firebase/database";
 import { database, auth } from "../../firebase";
+import useModalFocus from "../../hooks/useModalFocus";
 import { Info } from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 import { Send, X, Smile, PawPrint } from "lucide-react";
@@ -15,9 +16,15 @@ const MessageDialogForAdoption = ({
 }) => {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const sendInFlight = useRef(false);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [matingRequest, setMatingRequest] = useState(null);
-  const [typingTimeout, setTypingTimeout] = useState(null);
+  const typingTimeout = useRef(null);
+  const dialogRef = useRef(null);
+  useModalFocus(open, dialogRef, onClose);
+  useEffect(() => () => clearTimeout(typingTimeout.current), []);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const user = auth.currentUser;
   const messagesEndRef = useRef(null);
@@ -91,7 +98,7 @@ const MessageDialogForAdoption = ({
       `conversations/${conversationId}/messages`
     );
 
-    onValue(messagesRef, (snapshot) => {
+    const unsubscribe = onValue(messagesRef, (snapshot) => {
       if (snapshot.exists()) {
         const messagesData = snapshot.val();
         const messagesArray = Object.keys(messagesData).map((key) => ({
@@ -107,37 +114,37 @@ const MessageDialogForAdoption = ({
       }
 
       setLoading(false);
-    });
+    }, () => { setLoading(false); setError("Messages could not be loaded. Close and reopen this enquiry to retry."); });
 
-    return () => {
-      off(messagesRef);
-    };
+    return unsubscribe;
   }, [open, conversationId]);
 
   const handleTyping = () => {
-    if (typingTimeout) {
-      clearTimeout(typingTimeout);
+    if (typingTimeout.current) {
+      clearTimeout(typingTimeout.current);
     }
 
     const typingRef = ref(
       database,
       `conversations/${conversationId}/typing/${user.uid}`
     );
-    update(typingRef, { typing: true });
+    update(typingRef, { typing: true }).catch(() => {});
 
     const timeout = setTimeout(() => {
       const typingRef = ref(
         database,
         `conversations/${conversationId}/typing/${user.uid}`
       );
-      update(typingRef, { typing: false });
+      update(typingRef, { typing: false }).catch(() => {});
     }, 2000);
 
-    setTypingTimeout(timeout);
+    typingTimeout.current = timeout;
   };
 
   const handleSendMessage = async () => {
-    if (!newMessage.trim() || !user || !conversationId) return;
+    if (!newMessage.trim() || !user || !conversationId || sendInFlight.current) return;
+    if (!navigator.onLine) { setError("Reconnect to send your message. Your draft is still here."); return; }
+    sendInFlight.current = true; setSending(true); setError("");
 
     try {
       const convoRef = ref(database, `conversations/${conversationId}`);
@@ -160,16 +167,16 @@ const MessageDialogForAdoption = ({
       );
       const newMessageRef = push(messagesRef);
 
-      await set(newMessageRef, {
-        text: newMessage,
-        senderId: user.uid,
-        senderName: user.displayName || "You",
-        timestamp: Date.now(),
-        read: false,
-      });
-
+      const text = newMessage.trim();
       await update(convoRef, {
-        lastMessageText: newMessage,
+        [`messages/${newMessageRef.key}`]: {
+          text,
+          senderId: user.uid,
+          senderName: user.displayName || "Pet parent",
+          timestamp: Date.now(),
+          read: false,
+        },
+        lastMessageText: text,
         lastMessageTimestamp: Date.now(),
         lastMessageSender: user.uid,
       });
@@ -178,8 +185,8 @@ const MessageDialogForAdoption = ({
       scrollToBottom();
       setShowEmojiPicker(false);
     } catch (error) {
-      console.error("Error sending message:", error);
-    }
+      setError("Your message could not be sent. Please try again.");
+    } finally { sendInFlight.current = false; setSending(false); }
   };
 
   const formatMessageTime = (timestamp) => {
@@ -238,6 +245,10 @@ const MessageDialogForAdoption = ({
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Adoption enquiry"
       className={`fixed inset-0 z-50 flex items-center justify-center ${
         open ? "" : "hidden"
       }`}
@@ -275,6 +286,7 @@ const MessageDialogForAdoption = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close adoption enquiry"
             className="text-gray-500 hover:text-gray-700"
           >
             <X size={24} />
@@ -400,9 +412,11 @@ const MessageDialogForAdoption = ({
             </>
           )}
         </div>
+        {error && <p role="alert" className="app-notice app-notice-error">{error}</p>}
         <div className="p-4 border-t border-gray-200 bg-white relative">
           <div className="flex items-center w-full">
             <button
+              aria-label="Choose an emoji"
               onClick={() => setShowEmojiPicker(!showEmojiPicker)}
               className="p-2 text-gray-500 hover:text-lavender-500 rounded-full hover:bg-gray-100 mr-1"
             >
@@ -422,6 +436,8 @@ const MessageDialogForAdoption = ({
             )}
             <input
               type="text"
+              aria-label="Message to owner"
+              disabled={sending}
               placeholder="Type a message..."
               value={newMessage}
               onChange={(e) => {
@@ -435,7 +451,8 @@ const MessageDialogForAdoption = ({
             />
             <button
               onClick={handleSendMessage}
-              disabled={!newMessage.trim()}
+              aria-label="Send message"
+              disabled={!newMessage.trim() || sending}
               className={`ml-2 p-2 rounded-full ${
                 newMessage.trim()
                   ? "bg-lavender-500 text-white hover:bg-lavender-600"

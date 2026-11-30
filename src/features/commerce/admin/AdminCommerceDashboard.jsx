@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Boxes, ClipboardList, LayoutDashboard, ShoppingCart, Store, Tag, TrendingUp, Users } from "lucide-react";
@@ -150,16 +151,7 @@ const AdminCommerceDashboard = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
-      <section className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black">
-            <LayoutDashboard className="h-4 w-4" />
-            Commerce Admin
-          </span>
-          <h1 className="mt-4 text-4xl font-black">Marketplace dashboard</h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-300">Orders, vendors, carts, and product moderation in one operating view.</p>
-        </div>
-      </section>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8"><PageHeader eyebrow="Commerce Admin" icon={LayoutDashboard} title="Marketplace dashboard" description="Orders, vendors, carts, and product moderation in one operating view." /></div>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* KPI row */}

@@ -2,7 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const buildId = process.env.DEPLOY_ID || `${Date.now().toString(36)}`;
+// Netlify CLI can supply the placeholder "0" before a deploy exists.
+// Each locally built release still needs a unique ID for installed-app updates.
+const buildId = /^[a-f0-9]{24}$/.test(process.env.DEPLOY_ID || '') ? process.env.DEPLOY_ID : `${Date.now().toString(36)}`;
 
 export default defineConfig({
   define: { __APP_BUILD__: JSON.stringify(buildId) },
@@ -25,12 +27,12 @@ export default defineConfig({
         name: 'Pawppy - Pet Parent Operating System',
         short_name: 'Pawppy',
         description: 'Daily routines, shared care, and pet records in one place.',
-        theme_color: '#f6f5f2',
-        background_color: '#f6f5f2',
+        theme_color: '#f7f6f2',
+        background_color: '#f7f6f2',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
-        start_url: '/',
+        start_url: '/today',
         icons: [
           {
             src: 'paw-icon-v2-192.png',
@@ -53,10 +55,10 @@ export default defineConfig({
         ],
         shortcuts: [
           {
-            name: 'Dog Resources',
-            short_name: 'Dog',
-            description: 'Access Dog resources directly',
-            url: '/resource?category=dog',
+            name: 'Find a vet',
+            short_name: 'Vets',
+            description: 'Search for veterinary clinics',
+            url: '/resource?service=vet',
             icons: [
               {
                 src: 'paw-icon-v2-192.png',
@@ -66,10 +68,10 @@ export default defineConfig({
             ]
           },
           {
-            name: 'Cat Resources',
-            short_name: 'Cat',
-            description: 'Access Cat resources directly',
-            url: '/resource?category=cat',
+            name: 'Find a groomer',
+            short_name: 'Grooming',
+            description: 'Search for pet grooming',
+            url: '/resource?service=grooming',
             icons: [
               {
                 src: 'paw-icon-v2-192.png',
@@ -109,6 +111,14 @@ export default defineConfig({
     open: true
   },
   build: {
+    // WebKit can retain a failed modulepreload across a page reload. Let
+    // dynamic import fetch JS itself; retain CSS preloads and initial HTML
+    // preloads so route recovery can retry a formerly missing chunk.
+    modulePreload: {
+      resolveDependencies: (_url, dependencies, context) => context.hostType === 'js'
+        ? dependencies.filter(dependency => !dependency.endsWith('.js'))
+        : dependencies,
+    },
     outDir: 'build',
     sourcemap: true
   },

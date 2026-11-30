@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import React from "react";
 import {
   Heart,
@@ -12,16 +13,7 @@ const AboutUs = () => {
   return (
     <div className="bg-lavender-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-lavender-900 sm:text-4xl">
-            <PawPrint className="inline mr-2 h-8 w-8 text-lavender-700" />
-            About Pawppy
-          </h2>
-          <p className="mt-4 text-lg text-lavender-700 max-w-3xl mx-auto">
-            Connecting pet lovers with resources and companions for their furry
-            friends since 2023.
-          </p>
-        </div>
+        <PageHeader eyebrow="A little about us" icon={PawPrint} title="About Pawppy" description="Connecting pet lovers with resources and companions for their furry friends since 2023." />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {[

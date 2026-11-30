@@ -1,5 +1,6 @@
+import { PageHeader } from '../UI/AppUI';
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { onValue, ref } from 'firebase/database';
 import { httpsCallable } from 'firebase/functions';
 import { ArrowLeft, ArrowUpRight, Check, FileText, LockKeyhole, MessageCircle, RotateCcw, Send, Sparkles } from 'lucide-react';
@@ -12,6 +13,9 @@ const errorText = error => error?.message || 'Copilot could not connect. Please 
 
 export default function Copilot() {
   const [params] = useSearchParams();
+  const location = useLocation();
+  const previous = location.state?.aiReturnTo;
+  const returnTo = typeof previous === 'string' && previous.startsWith('/') && !previous.startsWith('//') && !previous.startsWith('/copilot') ? previous : '/today';
   const [mode, setMode] = useState(params.get('pet') ? 'summary' : 'question');
   const [pets, setPets] = useState({});
   const [petId, setPetId] = useState(params.get('pet') || '');
@@ -63,8 +67,8 @@ export default function Copilot() {
   const clear = () => { setQuestion(''); setAnswer(null); setAnswerSources([]); setConsent(false); setApproveRecords(false); setError(''); };
 
   return <div className="copilot-page"><div className="copilot-shell">
-    <Link to="/today" className="copilot-back"><ArrowLeft size={16} /> Back to your day</Link>
-    <header className="copilot-heading"><div className="copilot-mark"><Sparkles size={27} /></div><div><p>PAWPPY COPILOT <span>Beta</span></p><h1>A little help. A little more confidence.</h1><div className="copilot-subtitle">Everyday care ideas and a clearer view of the records you choose to share.</div></div></header>
+    <Link to={returnTo} className="copilot-back"><ArrowLeft size={16} />{returnTo === '/today' ? 'Back to your day' : 'Back to where you were'}</Link>
+    <PageHeader eyebrow="Pawppy Copilot · Beta" icon={Sparkles} title="A little help. A little more confidence." description="Everyday care ideas and a clearer view of the records you choose to share." />
     <div className="copilot-layout"><div>
       <section className="copilot-workspace" aria-label="Pet Care Copilot">
         <div className="copilot-modes" role="group" aria-label="Copilot mode"><button type="button" disabled={busy} aria-pressed={mode === 'question'} onClick={() => switchMode('question')}><MessageCircle size={18} /> Ask about care</button><button type="button" disabled={busy} aria-pressed={mode === 'summary'} onClick={() => switchMode('summary')}><FileText size={18} /> Review my records</button></div>

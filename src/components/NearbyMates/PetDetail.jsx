@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import { readPetDirectorySnapshot, readPetSnapshot } from "../../services/profileData";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -287,15 +288,7 @@ const PetDetail = () => {
   return (
     <div className="container mx-auto py-4 px-4 lg:py-8 max-w-7xl">
       <div className="bg-gradient-to-r from-lavender-600 to-lavender-800 rounded-xl shadow-xl overflow-hidden">
-        <div className="p-4 sm:p-6 bg-lavender-700 text-white flex items-center">
-          <button
-            onClick={handleGoBack}
-            className="mr-3 p-1 rounded-full hover:bg-lavender-600"
-          >
-            <ArrowLeft className="text-white" />
-          </button>
-          <h1 className="text-xl sm:text-2xl font-bold">Pet Details</h1>
-        </div>
+        <div className="p-4 sm:p-6"><PageHeader eyebrow="Meet a new companion" title="Pet Details" action={<button onClick={handleGoBack} className="app-text-button"><ArrowLeft size={16} />Back</button>} /></div>
         <div className="flex flex-col lg:flex-row">
           <div className="w-full lg:w-5/12">
             {pet.image ? (

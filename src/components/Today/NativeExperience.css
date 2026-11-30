@@ -1,0 +1,129 @@
+/* Shared native-feeling surfaces: compact information, thumb-sized actions,
+   stable tabs, sheets and readable live state. Native OS widgets aren't implied. */
+.native-eyebrow { display: block; color: var(--app-muted); font-size: 10px; line-height: 1.5; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.native-home-intro { grid-template-columns: 1fr 230px; padding: 0 0 24px; gap: 24px; }
+.app-feature-theme .native-home-intro h1 { font-size: clamp(34px,4vw,48px); line-height: 1.05; letter-spacing: -.05em; margin-top: 9px; }
+.native-home-intro .home-intro-copy > p:not(.native-eyebrow) { font-size: 13px; line-height: 1.65; margin-top: 12px; max-width: 390px; }
+.native-home-date { display: inline-block; margin-top: 12px; color: var(--app-muted); font-size: 11px; }
+.native-companion-art { position: relative; width: 195px; height: 195px; justify-self: end; }
+.native-companion-art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 45% 45% 32% 45%; }
+.native-companion-art > span { display: grid; place-items: center; position: absolute; bottom: 5px; left: -10px; width: 38px; height: 38px; border: 4px solid var(--app-bg); border-radius: 50%; background: #f7ddd2; color: #a64f43; }
+.native-nearby-heading { margin: 36px 0 18px; }
+.native-nearby-heading h2 { font-size: 25px; letter-spacing: -.035em; font-weight: 720; margin-top: 5px; }
+.native-daily-zone { padding-top: 4px; }
+.native-home-discovery .discovery-search-panel { margin-bottom: 20px; }
+.native-home .today-pets { margin-bottom: 22px; }
+.native-home .today-pets-label h2 { font-size: 11px; color: var(--app-muted); text-transform: uppercase; letter-spacing: .07em; font-weight: 700; }
+.native-home .today-pet-filter { border-radius: 100px; min-height: 56px; padding: 7px 18px 7px 7px; gap: 9px; }
+.native-home .today-pet-filter .pet-avatar { width: 37px; height: 37px; }
+.native-home .today-pet-filter small { display: none; }
+.native-home .today-pet-add { padding: 10px 16px; }
+.native-home .today-pet-strip { gap: 8px; }
+.native-daily-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 20px; }
+.native-home .today-care-panel { border: 0; background: #fff; box-shadow: 0 3px 24px #3a2c4b08; padding: 24px; }
+.native-home .today-care-panel .app-section-title { font-size: 24px; margin-top: 6px; }
+.native-home .today-add-routine { background: var(--app-tint); color: var(--app-accent); border-radius: 100px; width: 44px; min-height: 44px; padding: 0; }
+.native-home .today-add-routine span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.native-plan-status { display: flex; align-items: center; gap: 18px; background: #f4f0f9; border-radius: 20px; padding: 18px; margin: 20px 0 12px; }
+.native-progress-ring { flex-shrink: 0; width: 76px; height: 76px; border-radius: 50%; padding: 6px; background: conic-gradient(var(--app-accent) var(--care-progress), #e1d8ed 0); transform: rotate(-90deg); }
+.native-progress-ring > span { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: #f4f0f9; font-size: 26px; font-weight: 750; transform: rotate(90deg); line-height: 1; }
+.native-progress-ring small { display: block; margin-top: 5px; font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.native-plan-status h3 { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.native-plan-status p { color: var(--app-muted); font-size: 11px; line-height: 1.7; margin-top: 4px; }
+.native-home .today-progress { height: 4px; margin-top: 16px; }
+.native-home .today-all-done { border-radius: 16px; font-size: 12px; }
+.native-widget { border-radius: 26px; padding: 24px; }
+.daily-moment { background: #f4e7d9; color: #493628; border: 1px solid #edddca; }
+.daily-moment .native-eyebrow { color: #7c5740; }
+.native-widget-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+.moment-symbol { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 15px; background: #fff8ef; color: #875e37; flex-shrink: 0; }
+.daily-moment h2 { max-width: 330px; font-size: 26px; font-weight: 720; line-height: 1.16; letter-spacing: -.035em; }
+.daily-moment > p:not(.sr-only) { font-size: 13px; color: #715642; line-height: 1.75; margin-top: 12px; }
+.moment-actions { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 22px; }
+.native-pill-button { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; padding: 11px 16px; background: #fffaf4; border-radius: 100px; color: #61462f; font-size: 12px; font-weight: 700; }
+.native-pill-button:disabled { opacity: 1; color: #6b583f; cursor: wait; }
+.moment-actions .app-icon-button { color: #715642; background: #fff5e680; }
+.daily-moment.is-saved { background: #e5efe5; color: #2d553e; border-color: #d4e4d5; }
+.daily-moment.is-saved :is(.native-eyebrow,p) { color: #41644e; }
+.daily-moment.is-saved .moment-symbol { color: #376446; background: #f3faf1; }
+.moment-instructions ol { margin: 22px 0; display: grid; gap: 20px; }
+.moment-instructions li { display: flex; align-items: flex-start; gap: 14px; font-size: 14px; line-height: 1.8; }
+.moment-instructions li > span { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--app-tint); color: var(--app-accent); font-size: 12px; font-weight: 750; }
+.moment-error { font-size: 12px; line-height: 1.6; margin-top: 14px; color: #833b32; }
+.native-memory-card { display: flex; gap: 24px; align-items: center; border-radius: 26px; padding: 24px; background: #e9eef4; margin-bottom: 36px; }
+.native-memory-art { width: 115px; height: 135px; flex-shrink: 0; border: 6px solid white; border-bottom-width: 24px; border-radius: 10px; background: #d5deeb; display: grid; place-items: center; transform: rotate(-6deg); color: #54647f; box-shadow: 0 5px 18px #3447690b; }
+.native-memory-art .pet-avatar { width: 100%; height: 100%; border-radius: 2px; }
+.native-memory-card h2 { font-size: 24px; font-weight: 730; letter-spacing: -.035em; margin-top: 8px; }
+.native-memory-card p:not(.native-eyebrow) { color: var(--app-muted); font-size: 12px; line-height: 1.75; margin-top: 8px; max-width: 420px; }
+.native-memory-card .app-text-button { font-size: 12px; margin-top: 8px; }
+@media(max-width:767px) {
+  .native-home { padding-top: 20px; }
+  .native-home-intro { grid-template-columns: 1fr 115px; gap: 14px; padding-bottom: 20px; }
+  .native-home-intro .home-intro-copy > p:not(.native-eyebrow) { font-size: 11px; line-height: 1.65; margin-top: 10px; }
+  .app-feature-theme .native-home-intro h1 { font-size: 33px; }
+  .native-home-intro .native-eyebrow { font-size: 9px; letter-spacing: .07em; }
+  .native-companion-art { width: 112px; height: 142px; }
+  .native-home-date { font-size: 10px; margin-top: 8px; }
+  .native-home-discovery .discovery-search-panel { padding: 14px 16px 8px; border-radius: 22px; }
+  .native-home-discovery .discovery-field-label { font-size: 9px; }
+  .native-home-discovery .discovery-search-panel input { min-height: 28px; }
+  .native-home-discovery .discovery-location-note { margin-top: 8px; padding-top: 0; }
+  .native-home .today-pets-label { margin-bottom: 10px; }
+  .native-home .today-pets { margin-bottom: 18px; }
+  .native-home .today-pet-filter { font-size: 12px; min-height: 52px; }
+  .native-home .today-pet-filter .pet-avatar { width: 34px; height: 34px; }
+  .native-daily-grid { display: flex; flex-direction: column; }
+  .native-daily-grid > * { width: 100%; }
+  .native-home .today-care-panel { padding: 20px; }
+  .native-home .today-care-panel .app-section-title { font-size: 23px; }
+  .native-home .today-care-panel > .app-section-top .app-caption { font-size: 11px; }
+  .native-plan-status { padding: 16px; gap: 14px; }
+  .native-progress-ring { width: 68px; height: 68px; padding: 5px; }
+  .native-plan-status h3 { font-size: 13px; }
+  .native-home .today-aside { gap: 16px; }
+  .native-widget { padding: 22px; }
+  .native-home .today-secondary { grid-template-columns: 1fr; margin-top: 18px; }
+  .native-home .today-secondary .app-action-row + .app-action-row { border-left: 0; border-top: 1px solid var(--app-line); }
+  .native-nearby-heading { margin-top: 32px; }
+  .native-nearby-heading h2 { font-size: 24px; }
+  .native-home .discovery-section-heading h2 { font-size: 20px; }
+  .native-home .discovery-section { margin-bottom: 26px; }
+  .native-home .discovery-pet-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 43%; grid-template-columns: none; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; }
+  .native-home .discovery-pet-card { scroll-snap-align: start; }
+  .native-home .home-feature-section .feature-links { display: grid; grid-auto-flow: column; grid-auto-columns: 45%; grid-template-columns: none; overflow-x: auto; padding: 0 2px 12px; scroll-snap-type: x mandatory; }
+  .native-home .home-feature-section .feature-link { scroll-snap-align: start; }
+  .native-home .home-feature-section .discovery-section-heading h2 { font-size: 21px; }
+  .native-home .home-section-number { font-size: 30px; }
+  .native-memory-card { padding: 20px; gap: 18px; }
+  .native-memory-art { width: 83px; height: 110px; border-width: 5px; border-bottom-width: 20px; }
+  .native-memory-card h2 { font-size: 22px; }
+  .native-memory-card .native-eyebrow { font-size: 9px; }
+}
+@media(max-width:359px) { .native-home-intro { grid-template-columns: 1fr 92px; } .native-companion-art { width: 90px; height: 128px; } .app-feature-theme .native-home-intro h1 { font-size: 30px; } .native-memory-art { width: 65px; height: 95px; } }
+.native-routine-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 12px; }
+.native-routine-suggestions button { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 10px 14px; background: var(--app-tint); color: var(--app-accent); border-radius: 100px; font-size: 11px; font-weight: 650; }
+.native-nearby-heading { scroll-margin-top: 90px; }
+.native-home-discovery > .discovery-search-panel:not(.is-editing-area) .discovery-area-field { display: none; }
+.native-home-discovery > .discovery-search-panel:not(.is-editing-area) form { grid-template-columns: 1fr auto; }
+.native-home-discovery > .discovery-search-panel .discovery-location-note > span { display: none; }
+@media(max-width:767px) {
+  .native-home-discovery > .discovery-search-panel { padding: 10px 14px 6px; }
+  .native-home-discovery > .discovery-search-panel .discovery-search-field { grid-column: auto; border: 0; padding: 0; }
+  .native-home-discovery > .discovery-search-panel .discovery-search-field .discovery-field-label { display: none; }
+  .native-home-discovery > .discovery-search-panel .discovery-search-field { gap: 10px; }
+  .native-home-discovery > .discovery-search-panel form { gap: 8px 12px; }
+  .native-home-discovery > .discovery-search-panel .app-button { padding: 0; width: 44px; min-height: 44px; border-radius: 50%; }
+  .native-home-discovery > .discovery-search-panel .app-button svg { display: block; }
+  .native-home-discovery > .discovery-search-panel .app-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .native-home-discovery > .discovery-search-panel .discovery-location-note { margin-top: 7px; justify-content: space-between; }
+  .native-home-discovery > .discovery-search-panel .is-editing-area { border-top: 1px solid var(--app-line); }
+  .native-home-discovery > .discovery-search-panel.is-editing-area .discovery-area-field { grid-column: 1/-1; grid-row: 2; border-top: 1px solid var(--app-line); padding-top: 10px; }
+  .native-home-discovery > .discovery-search-panel .discovery-location-note button { min-height: 44px; }
+}
+
+.native-home .today-week-card { padding: 24px; background: #eae5f4; border-color: #e1d9ed; }
+.native-home .today-week-card .week-bars { height: auto; margin-top: 24px; align-items: start; gap: 6px; }
+.week-day-dot { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #cabedb; border-radius: 50%; color: white; }
+.week-day-dot.has-care { border-color: var(--app-accent); background: var(--app-accent); }
+.week-day-dot > span { width: 3px; height: 3px; border-radius: 50%; background: #9b89b1; }
+.native-home .today-week-card .week-number { font-size: 32px; }

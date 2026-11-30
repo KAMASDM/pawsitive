@@ -1,3 +1,4 @@
+import { PageHeader } from '../UI/AppUI';
 import { subscribePetContent } from "../../services/profileData";
 import { readPetSnapshot, readUserSnapshot } from "../../services/profileData";
 import React, { useState, useEffect } from 'react';
@@ -267,12 +268,7 @@ const PetProfile = () => {
                 </div>
 
                 {/* Pet Name & Type */}
-                <h1 className="text-2xl font-bold text-gray-900 text-center mb-1">
-                  {pet?.name}
-                </h1>
-                <p className="text-gray-600 text-center capitalize mb-4">
-                  {pet?.breed} • {pet?.type}
-                </p>
+                <PageHeader eyebrow="A little world of their own" title={pet?.name} description={[pet?.breed, pet?.type].filter(Boolean).join(' · ')} />
 
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-4 mb-6 pb-6 border-b border-gray-200">

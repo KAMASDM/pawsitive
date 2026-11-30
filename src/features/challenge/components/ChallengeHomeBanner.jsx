@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -189,21 +190,7 @@ export default function ChallengeHomeBanner() {
       <div className="hidden lg:block absolute bottom-20 left-1/4 w-96 h-96 rounded-full opacity-10 pointer-events-none"
         style={{ background: "radial-gradient(circle, #38bdf8 0%, transparent 70%)" }} />
 
-      {/* Header */}
-      <div className="relative flex items-center px-6 py-4 gap-3 max-w-6xl mx-auto w-full">
-        <button onClick={() => navigate(-1)}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white/70"
-          style={{ background: "rgba(255,255,255,0.1)" }}>
-          <FiArrowLeft size={18} />
-        </button>
-        <span className="text-white font-bold text-base flex-1">Weekly Challenge</span>
-        <button
-          onClick={() => shareChallenge(challenge, setToast)}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white/70"
-          style={{ background: "rgba(255,255,255,0.1)" }}>
-          <FiShare2 size={17} />
-        </button>
-      </div>
+      <div className="relative px-5 pt-6 max-w-6xl mx-auto w-full"><PageHeader eyebrow={challenge.theme || 'Weekly challenge'} icon={FiCamera} title="Weekly Challenge" description={challenge.prompt} action={<><button onClick={() => navigate(-1)} className="app-text-button"><FiArrowLeft size={16} />Back</button><button onClick={() => shareChallenge(challenge, setToast)} className="app-text-button"><FiShare2 size={16} />Share challenge</button></>} /></div>
 
       {/* Toast */}
       <AnimatePresence>
@@ -238,7 +225,7 @@ export default function ChallengeHomeBanner() {
             {/* Desktop-only label above prompt */}
             <div className="hidden lg:block">
               <p className="text-violet-300 text-xs font-bold uppercase tracking-widest mb-1">{challenge.theme}</p>
-              <h1 className="text-white font-black text-3xl leading-snug max-w-lg">"{challenge.prompt}"</h1>
+              <h2 className="text-white font-black text-3xl leading-snug max-w-lg">"{challenge.prompt}"</h2>
               <p className="text-violet-400 text-sm mt-3">
                 📅 Challenge ends {challenge.endTime
                   ? new Date(challenge.endTime?.toDate ? challenge.endTime.toDate() : challenge.endTime)

@@ -107,7 +107,7 @@ export const subscribeVendorProducts = (vendorId, callback) => {
   });
 };
 
-export const subscribeMarketplaceProducts = (callback) => {
+export const subscribeMarketplaceProducts = (callback, onError = () => {}) => {
   const productsQuery = query(collection(db, "products"), where("status", "==", "active"));
   return onSnapshot(productsQuery, (snapshot) => {
     const products = snapshot.docs
@@ -118,7 +118,7 @@ export const subscribeMarketplaceProducts = (callback) => {
         return bTime - aTime;
       });
     callback(products);
-  });
+  }, onError);
 };
 
 export const subscribeAdminProducts = (callback) => {

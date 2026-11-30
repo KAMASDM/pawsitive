@@ -1,5 +1,33 @@
 Pawppy Pet Parent OS — local implementation and release notes
 
+**1 December 2026 — Reference pill navigation and compact results — deployed**
+
+- Published https://pawppy.in, build `mx3qd60n`, production deployment `6b0ddf5709e549bef8fadafe`, from immutable artifact `6b0ddef9907d2166557dda00`. The two previous releases’ assets remain available (317 retained files).
+- Phone navigation follows the supplied reference’s floating rounded pill and circular active/centre treatments, retaining the existing monochrome icons and palette. Scrolling toward the top compacts its width and height; scrolling down restores it. Top-of-page, route changes and keyboard focus restore the full size. All five destinations keep at least 44px targets; the AI shortcut clears the expanded bar.
+- Home’s results drawer and the full services page use two compact cards per row, with smaller photos, readable name/address previews, ratings and one details action. Full content remains available on the provider details screen.
+- Three focused Chromium checks, five WebKit checks including WCAG A/AA scans, and the production build passed. Two-column result geometry and overflow were checked at 320, 390, 768 and 1280px.
+- Live checks confirmed the release ID, current/prior entry scripts, matching bytes for 33 published JavaScript/CSS assets, and mobile Chromium/WebKit login/splash/input and auth-guard behavior without uncaught JavaScript errors. Rollback metadata and evidence are in ignored `.firebase/release-2026-12-01-pill/`. This refinement required no backend or database deployment.
+
+
+**1 December 2026 — Home discovery, navigation and AI access — deployed**
+
+- Published https://pawppy.in, build `mx3q0gmt`, production deployment `6b0ddcfa7422e930b28121a1`, from verified immutable artifact `6b0ddca810d1e23e700499ba`. The previous two releases’ assets are retained (315 older files).
+- Includes automatic Home location permission, city fallback, the bottom-sheet service search, animated Care / Track / Communicate splash, icon-only translucent navigation with scroll compaction, persistent AI access and the preceding page-header/result-card/community repairs.
+- Deployed only the three changed Firebase functions: `listPublicPets`, `getPublicPetProfile` and `interactWithPetPost`. The two public readers now have 512 MB memory. Deployed reviewed database rules with the ownership value index and additive analytics allowlists. Live rules read-back matches the local file.
+- Saved a protected database backup, prior deployment metadata and verification evidence in ignored `.firebase/release-2026-12-01-home/`. No ownership migration, user enrollment, notification test or production fixture account was needed.
+- Live verification passed: release ID and no-store version header; current and prior entry scripts; SHA-256 comparison of 31 published JavaScript assets with the release artifact; 390px Chromium and WebKit login/splash/input rendering with no uncaught JavaScript errors or horizontal overflow; signed-out care-route protection; public callable auth boundaries and an empty nonexistent profile lookup. Physical-phone location permission and installed-app update acceptance remain device checks.
+- Pre-release validation: 67 unit tests, 25 Chromium browser checks, seven focused WebKit checks with WCAG A/AA scans, plus WebKit location-permission compatibility checks; production build passed.
+
+
+**24 November 2026 — UI redesign and lavender theme**
+
+- Published the six-stage supported UI redesign and light lavender theme to https://pawppy.in. Production deploy: `6b05b977786a219d074926fc`; build: `mwuwcu0n`.
+- Deployed the additive RTDB analytics event allowlist; production read-back matches `database.rules.json`. No ownership backfill or user-data migration was needed.
+- Preserved assets from the two actual prior production releases. A verified immutable preview supplies the current release's asset-history origin. Local Netlify builds do not provide `DEPLOY_ID` early enough for the hosted-build retention script, so this release used a prepared artifact and `--no-build` preview/production uploads.
+- Existing Firebase Ads registration conversion functions and server-side secret configuration remain intact. The server conversion key is absent from the frontend artifacts.
+- Automated implementation checks and remaining physical-device/live-provider limitations are recorded in `design/pawppy-redesign/IMPLEMENTATION.md`. Earlier missing-chunk and update-readiness issues are resolved in the tested PWA implementation.
+- Rollback deployment metadata, before/after rules and live verification evidence: ignored `.firebase/release-2026-11-24-lavender/`.
+
 The coordinated Pet Parent OS release is deployed to `sweekar-af756` and https://pawppy.in as of 10 September 2026. The web release includes the landing image and install/update-prompt fixes. Realtime Database uses the full reviewed `database.rules.json`.
 
 **10 September deployment status**
@@ -107,3 +135,26 @@ Release-transition review used the actual prior and new deployed bundles through
 
 - Production build, 32 unit tests, and 16 browser checks passed, including notification layouts at 320px, 390px, 768px, and 1280px in Chromium and WebKit.
 - PWA checks passed 41 of 42 scenarios. The iPhone WebKit missing-route recovery test repeatedly stays on the recovery screen after the simulated Login chunk failure is removed and Reload app is clicked. This remains unresolved; do not treat the PWA suite as fully passing.
+
+**Installed PWA flow audit — 27 November 2026 — local fixes, awaiting deployment**
+
+- Resource search now cancels superseded requests, searches the selected service category, bounds provider callbacks, preserves typed cities against delayed profile reads, and offers explicit offline/retry feedback. Search results, city/location, view, and filters survive a trip to place details and browser Back using account-scoped history state. Places objects are converted to plain values before navigation.
+- Global search and Discover recognise resources and grooming. Current PWA shortcuts select vets or grooming; old DogResources/CatResources shortcuts and the resources collection URL redirect to the service search.
+- Map readiness checks wait for the actual Map/Places constructors rather than Google's early namespace placeholder. Failed SDK loads can retry after reconnection. Resource maps initialise after delayed SDK loading, tolerate missing geometry, and restore on Back. Lost/found reports and pet-friendly maps cancel their loading deadlines after success, preventing the former ten-second error replacement.
+- Place details fetch once per load/retry, ignore cancelled responses, expose bounded failures, preserve an explicit closed status, and avoid a misleading map at 0,0 when coordinates are missing. Directions failures have feedback, superseded routes are cancelled, and marker assets use HTTPS. Offline save/remove attempts remain actionable.
+- Adoption enquiries open without navigating away from their component. Message sending prevents overlapping submissions, atomically saves the message and conversation summary, preserves offline drafts, and exposes load/send errors. The enquiry has labelled controls and keyboard focus handling. The Other adoption filter includes species outside dogs/cats.
+- Validation passed: 47 unit tests; 55 full browser checks covering auth, onboarding, care, reminders, family, records, community, adoption, services, shop/cart, settings, notifications and layouts/accessibility; 18 focused flow checks across Android Chromium and iPhone WebKit emulation; 42 production PWA startup/recovery/update checks across desktop Chrome, Android and iPhone emulation; production build. The earlier recorded iPhone missing-route test failure did not reproduce in this build.
+- A read-only Google Places SDK probe with the locally configured browser key and Pawppy origin returned OK and 20 Pune veterinary listings without Maps loader errors. Automated flow tests use local Firebase fixtures and stub the Maps provider; the live probe does not verify the installed device's configuration.
+- No production deployment, production user-data changes, or physical-phone verification was performed. Confirm search, place details/Back, saved places, enquiry messaging and update acceptance on the installed phone after deployment.
+
+**Daily ideas and discovery — deployed 27 November 2026**
+
+- Live frontend: https://pawppy.in, build `mwz99brb`, production deployment `6b09be347e2260fa20509c81`. This release also publishes the preceding installed-PWA flow repairs.
+- Firebase deployment completed for the new daily engagement scheduler, campaign-open attribution and owned-pet activity completion callables, database rules, and the existing personal-notification functions that now suppress optional ideas after useful notifications. The Cloud Scheduler job is ENABLED at `*/30 * * * *` UTC; eligibility uses each account's saved timezone, chosen time and quiet hours.
+- Settings → Daily ideas & discovery is explicitly opt-in, with separate activity, local discovery, learning, memory and return-invitation choices. Existing accounts are not enrolled automatically. Push channel permission and a registered device are required. The selected local time has a two-hour send window.
+- Campaigns include species-specific activity guides (14 catalog entries), care starter plans, saved-place follow-ups, city-based service-search invitations, a current uncompleted quiz when learning is relevant, memories and gentle return invitations. Provider messages invite a search; they do not assert walker availability, quality or new listings without supporting data. Weather-based, booking, price-offer and inferred medical campaigns are not introduced.
+- Selection skips completed activities, recent memories, repeated templates within seven days, current care reminders and known same-day useful notifications. Account/day transactions and existing per-device delivery leases prevent concurrent scheduled runs from duplicating accepted campaigns. Three unopened campaigns reduce frequency to every three days; six reduce it to weekly. Campaign opens reset that backoff. Behavioural event history is ignored when product measurement is disabled; saved preferences and records can still personalise opted-in ideas.
+- New analytics events record only allowlisted action names and screens, never resource search text, coordinates, pet names, health contents or message text. Delivery state is server-only; activity completions are owner-readable and server-written. Completion requires ownership and the correct pet species.
+- Validation passed: 58 unit tests, 35 database/security and backend-handler checks, 60 full browser checks, 10 new flow checks in Android Chromium/iPhone WebKit emulation, and 42 production PWA checks. The production build passed. Live checks confirmed both new callables reject anonymous requests, the scheduler is enabled, Android/iPhone browser engines render the public site and preserve protected activity links, and the new settings/activity bundles are available.
+- Local Netlify CLI builds can use the placeholder DEPLOY_ID=0. Vite now rejects that placeholder. `npm run deploy` builds with a unique ID, retains the previous published artifacts, uploads an immutable draft, verifies its version, then publishes those same JS/CSS/worker bytes. The release manifest pins that draft plus two prior releases. Clone artifacts are deduplicated on the next release. Live version.json returns no-store and the current and both previous release entry assets return JavaScript with HTTP 200; 156 older assets were retained for this deployment.
+- Physical-phone receipt remains a device check: accept the PWA update, enable daily ideas, allow the Push channel, save preferences, and use the existing Enable reminders/Send test notification controls on that installation. No production users were enrolled or test-pushed during release verification.

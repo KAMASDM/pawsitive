@@ -13,7 +13,7 @@ test('a missing route shows recovery and can load successfully after reloading',
   await page.unroute(missing);
   await page.getByRole('button', { name: 'Reload app' }).click();
   await expect(page.getByRole('button', { name: 'Reload app' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /welcome back/i }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Good to see you again.' }).first()).toBeVisible();
 });
 
 test('a persistent missing route never enters an automatic reload loop', async ({ page }) => {

@@ -65,3 +65,5 @@
   .inbox-page .inbox-notification { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 20px; }
   .inbox-notification-icon { width: 36px; height: 36px; border-radius: 12px; }
 }
+.inbox-filters { max-width: 100%; flex-wrap: wrap; }
+@media(max-width: 480px) { .inbox-filter { padding-inline: 10px; font-size: 12px; } }

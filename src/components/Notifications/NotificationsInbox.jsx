@@ -1,3 +1,4 @@
+import { recordEngagementOpen } from '../../services/engagementService';
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -145,7 +146,11 @@ export default function NotificationsInbox() {
   const items = useMemo(() => {
     const merged = [...personalItems, ...broadcastItems]
       .sort((a, b) => b.timestamp - a.timestamp);
-    return filter === "unread" ? merged.filter((item) => !item.read) : merged;
+    if (filter === 'unread') return merged.filter(item => !item.read);
+    if (filter === 'care') return merged.filter(item => /vacc|medication|routine|checkup|birthday|weekly|care/.test(item.type));
+    if (filter === 'messages') return merged.filter(item => /message|request|adoption/.test(item.type));
+    if (filter === 'activity') return merged.filter(item => !/vacc|medication|routine|checkup|birthday|weekly|care|message|request|adoption/.test(item.type));
+    return merged;
   }, [broadcastItems, filter, personalItems]);
 
   const unreadCount = useMemo(
@@ -198,6 +203,7 @@ export default function NotificationsInbox() {
   };
 
   const goForNotification = async (item) => {
+    if (item.type === 'engagement') recordEngagementOpen(item.id);
     await markRead(item);
     const path = getNotificationPath(item) || getNotificationPath(item.raw);
     if (path) navigate(path);
@@ -223,7 +229,7 @@ export default function NotificationsInbox() {
       <div>
         <div className="inbox-toolbar">
           <div className="inbox-filters" role="group" aria-label="Filter notifications">
-            {["all", "unread"].map((item) => (
+            {["all", "unread", "care", "messages", "activity"].map((item) => (
               <button
                 type="button"
                 key={item}
@@ -231,7 +237,7 @@ export default function NotificationsInbox() {
                 aria-pressed={filter === item}
                 className="inbox-filter"
               >
-                {item === "all" ? "All" : "Unread"}
+                {{ all: 'All', unread: 'Unread', care: 'Care', messages: 'Messages', activity: 'Activity' }[item]}
               </button>
             ))}
           </div>

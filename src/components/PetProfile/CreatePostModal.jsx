@@ -1,244 +1,58 @@
-import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiX, FiUpload, FiImage, FiVideo } from 'react-icons/fi';
-import { ref as dbRef, push } from 'firebase/database';
-import { database } from '../../firebase';
+import { trackProductEvent } from '../../services/productAnalytics';
+import React, { useEffect, useRef, useState } from 'react';
+import { ImagePlus, LockKeyhole, Users, X } from 'lucide-react';
+import { push, ref } from 'firebase/database';
+import { auth, database } from '../../firebase';
+import { Sheet } from '../UI/AppUI';
 
-const CreatePostModal = ({ isOpen, onClose, pet }) => {
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'];
+const readFile = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error('That file could not be read. Choose it again.'));
+  reader.readAsDataURL(file);
+});
+
+export default function CreatePostModal({ isOpen, onClose, pet }) {
   const [caption, setCaption] = useState('');
-  const [mediaFile, setMediaFile] = useState(null);
-  const [mediaPreview, setMediaPreview] = useState(null);
-  const [mediaType, setMediaType] = useState(null);
-  const [uploading, setUploading] = useState(false);
-
-  const handleFileSelect = (event) => {
-    const file = event.target.files[0];
+  const [media, setMedia] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const guard = useRef(false);
+  const selection = useRef(0);
+  useEffect(() => { if (!isOpen) { selection.current++; setError(''); } }, [isOpen]);
+  const select = async event => {
+    const file = event.target.files?.[0];
+    const token = ++selection.current;
+    setError('');
     if (!file) return;
-
-    // Check file type
-    const isImage = file.type.startsWith('image/');
-    const isVideo = file.type.startsWith('video/');
-
-    if (!isImage && !isVideo) {
-      alert('Please select an image or video file');
-      return;
-    }
-
-    // Check file size (max 1MB for database storage)
-    if (file.size > 1 * 1024 * 1024) {
-      alert('File size must be less than 1MB for best performance');
-      return;
-    }
-
-    setMediaFile(file);
-    setMediaType(isImage ? 'image' : 'video');
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setMediaPreview(e.target.result);
-    };
-    reader.readAsDataURL(file);
+    if (!TYPES.includes(file.type)) { setError('Choose a JPG, PNG, WebP, GIF, MP4 or WebM file.'); return; }
+    if (file.size > 1024 * 1024) { setError('Choose a file smaller than 1 MB. Your original file stays on your device.'); return; }
+    try { const data = await readFile(file); if (selection.current === token) setMedia({ data, type: file.type.startsWith('video/') ? 'video' : 'image', name: file.name }); }
+    catch (err) { setError(err.message); }
+    event.target.value = '';
   };
-
-  const handleRemoveMedia = () => {
-    setMediaFile(null);
-    setMediaPreview(null);
-    setMediaType(null);
-  };
-
-  const handlePost = async () => {
-    if (!mediaFile) {
-      alert('Please select a photo or video');
-      return;
-    }
-
-    setUploading(true);
-
+  const publish = async event => {
+    event.preventDefault();
+    if (guard.current) return;
+    if (!media) { setError('Add a photo or video before publishing.'); return; }
+    if (!navigator.onLine) { setError('Reconnect to publish. Your draft is still here.'); return; }
+    if (!pet?.id || pet.userId && pet.userId !== auth.currentUser?.uid) { setError('Choose one of your own pets.'); return; }
+    guard.current = true; setBusy(true); setError('');
     try {
-      // Convert file to base64
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const base64Data = e.target.result;
-
-        // Create post data with base64 image
-        const postData = {
-          petId: pet.id,
-          caption: caption.trim(),
-          mediaUrl: base64Data, // Store base64 directly
-          mediaType,
-          timestamp: Date.now(),
-          likes: [],
-          comments: {}
-        };
-
-        // Save post to database
-        const postsRef = dbRef(database, `petPosts/${pet.id}`);
-        await push(postsRef, postData);
-
-        // Reset form and close
-        setCaption('');
-        setMediaFile(null);
-        setMediaPreview(null);
-        setMediaType(null);
-        setUploading(false);
-        onClose();
-      };
-
-      reader.onerror = (error) => {
-        console.error('Error reading file:', error);
-        alert('Failed to read file. Please try again.');
-        setUploading(false);
-      };
-
-      reader.readAsDataURL(mediaFile);
-    } catch (error) {
-      console.error('Error creating post:', error);
-      alert('Failed to create post. Please try again.');
-      setUploading(false);
-    }
+      await push(ref(database, `petPosts/${pet.id}`), { petId: pet.id, caption: caption.trim(), mediaUrl: media.data, mediaType: media.type, timestamp: Date.now(), likes: [], comments: {} });
+      trackProductEvent('memory_created', 'community');
+      setCaption(''); setMedia(null); onClose();
+    } catch { setError('Your memory couldn’t be saved. Try again; your draft is still here.'); }
+    finally { guard.current = false; setBusy(false); }
   };
-
-  if (!isOpen) return null;
-
-  return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black bg-opacity-75 z-[500] flex items-center justify-center p-4"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Create New Post</h2>
-            <button
-              onClick={onClose}
-              disabled={uploading}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-50"
-            >
-              <FiX className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6">
-            {/* Media Upload */}
-            {!mediaPreview ? (
-              <div className="border-2 border-dashed border-violet-300 rounded-xl p-12 bg-violet-50/50 mb-6">
-                <div className="text-center">
-                  <div className="flex items-center justify-center space-x-4 mb-4">
-                    <FiImage className="w-12 h-12 text-violet-600" />
-                    <FiVideo className="w-12 h-12 text-violet-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Upload Photo or Video
-                  </h3>
-                  <p className="text-gray-600 mb-4">
-                    Share a moment with {pet?.name}
-                  </p>
-                  <label className="inline-block px-6 py-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700 cursor-pointer transition-colors">
-                    <div className="flex items-center">
-                      <FiUpload className="w-5 h-5 mr-2" />
-                      Select File
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*,video/*"
-                      onChange={handleFileSelect}
-                      className="hidden"
-                      disabled={uploading}
-                    />
-                  </label>
-                  <p className="text-sm text-gray-500 mt-3">
-                    Max file size: 50MB
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="mb-6">
-                <div className="relative rounded-xl overflow-hidden bg-gray-100">
-                  {mediaType === 'video' ? (
-                    <video
-                      src={mediaPreview}
-                      controls
-                      className="w-full max-h-96 object-contain"
-                    />
-                  ) : (
-                    <img
-                      src={mediaPreview}
-                      alt="Preview"
-                      className="w-full max-h-96 object-contain"
-                    />
-                  )}
-                  <button
-                    onClick={handleRemoveMedia}
-                    disabled={uploading}
-                    className="absolute top-4 right-4 p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50"
-                  >
-                    <FiX className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Caption */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Caption
-              </label>
-              <textarea
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder={`Write a caption about ${pet?.name}...`}
-                rows={4}
-                disabled={uploading}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent disabled:opacity-50 resize-none"
-              />
-              <p className="text-sm text-gray-500 mt-1">
-                {caption.length}/2200 characters
-              </p>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-end space-x-3">
-            <button
-              onClick={onClose}
-              disabled={uploading}
-              className="px-6 py-2.5 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handlePost}
-              disabled={!mediaFile || uploading}
-              className="px-6 py-2.5 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-            >
-              {uploading ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                  Posting...
-                </>
-              ) : (
-                'Post'
-              )}
-            </button>
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
-    document.body
-  );
-};
-
-export default CreatePostModal;
+  return <Sheet open={isOpen} onClose={onClose} busy={busy} title="Create a memory" description={`A little moment for ${pet?.name || 'your pet'}. Your pet’s profile privacy controls who can see it.`}>
+    {error && <p className="app-notice app-notice-error" role="alert">{error}</p>}
+    <form onSubmit={publish} className="memory-form">
+      {media ? <div className="memory-preview">{media.type === 'video' ? <video src={media.data} controls playsInline aria-label="Selected video preview" /> : <img src={media.data} alt="Selected memory preview" />}<button type="button" className="app-icon-button" aria-label="Remove selected media" disabled={busy} onClick={() => { selection.current++; setMedia(null); }}><X size={20} /></button></div> : <label className="memory-upload"><ImagePlus size={32} aria-hidden="true" /><strong>Add a photo or video</strong><span>Up to 1 MB · JPG, PNG, WebP, GIF, MP4 or WebM</span><input type="file" accept={TYPES.join(',')} onChange={select} disabled={busy} aria-label="Photo or video" /></label>}
+      <label className="app-field">Write a caption<textarea className="app-input" rows={4} value={caption} onChange={event => setCaption(event.target.value)} placeholder="A little moment worth remembering…" maxLength={500} disabled={busy} /><span className="app-caption">{caption.length}/500</span></label>
+      <p className="memory-privacy">{pet?.privacy?.isPrivate ? <LockKeyhole size={18} /> : <Users size={18} />}<span>{pet?.privacy?.isPrivate ? 'Private profile · visible to you' : 'Shared profile · visible to people who can view your pet’s profile'}</span></p>
+      <div className="app-form-actions"><button type="button" className="app-text-button" disabled={busy} onClick={onClose}>Keep draft & close</button><button className="app-button" disabled={busy}>{busy ? 'Publishing…' : 'Publish memory'}</button></div>
+    </form>
+  </Sheet>;
+}

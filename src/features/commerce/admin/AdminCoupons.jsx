@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useState } from "react";
 import { Tag, Plus, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { formatCurrency } from "../services/productService";
@@ -63,15 +64,7 @@ const AdminCoupons = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
-      <section className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black">
-            <Tag className="h-4 w-4" /> Commerce Admin
-          </span>
-          <h1 className="mt-4 text-4xl font-black">Coupon codes</h1>
-          <p className="mt-2 text-sm text-slate-300">Create and manage discount codes for the marketplace.</p>
-        </div>
-      </section>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8"><PageHeader eyebrow="Commerce Admin" icon={Tag} title="Coupon codes" description="Create and manage discount codes for the marketplace." /></div>
 
       <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         {(error || success) && (

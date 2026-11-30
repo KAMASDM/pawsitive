@@ -16,12 +16,12 @@ import { callCommerceFunction } from "./netlifyCommerceApi";
 
 const cartRefForUser = (uid) => doc(db, "carts", uid);
 
-export const subscribeActiveCart = (callback) => {
+export const subscribeActiveCart = (callback, onError = () => {}) => {
   const user = auth.currentUser;
   if (!user) return () => callback(null);
   return onSnapshot(cartRefForUser(user.uid), (snapshot) => {
     callback(snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null);
-  });
+  }, onError);
 };
 
 export const addProductToCart = async ({ product, quantity = 1 }) => {
