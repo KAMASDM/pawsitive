@@ -1,5 +1,14 @@
 Pawppy Pet Parent OS — local implementation and release notes
 
+**1 December 2026 — Square service tiles — pushed and deployed**
+
+- Source commit `497267c` on `main` contains the completed mobile redesign and the compact square service tile refinement. Published https://pawppy.in, build `mx3qrol6`, production deployment `6b0de1e8b469dcadf994b613`, from immutable artifact `6b0de19dddbe48f02b8d7da8`. The prior two releases’ assets remain available (315 retained files).
+- Provider tiles are square in two columns, with compact name, rating and opening status previews. Tapping anywhere opens full details; accessible article buttons are described by the provider heading. Width-based ratio spacers keep row sizing consistent in Chrome and WebKit. The results grid is capped at 640px to avoid oversized desktop tiles.
+- Validation passed: 67 unit tests, focused Chrome/WebKit search and provider-detail checks, square dimensions and separate rows at 320/390/768/1280px, and production build. Responsive geometry checks wait for WebKit’s resize rendering frames before measuring.
+- Live verification passed for the release ID, current/prior entry scripts, byte equality of 33 published JavaScript/CSS assets, and mobile Chromium/WebKit loading and auth protection without uncaught JavaScript errors. Rollback metadata and evidence are in ignored `.firebase/release-2026-12-01-square/`. No backend/database redeployment was needed for these tiles.
+- Git pushes use the one-commit Netlify skip marker because the verified-artifact release command publishes the tested build separately; automatic builds remain enabled for future ordinary pushes. Private usage reports, archives, editor state and generated development workers were left local.
+
+
 **1 December 2026 — Reference pill navigation and compact results — deployed**
 
 - Published https://pawppy.in, build `mx3qd60n`, production deployment `6b0ddf5709e549bef8fadafe`, from immutable artifact `6b0ddef9907d2166557dda00`. The two previous releases’ assets remain available (317 retained files).

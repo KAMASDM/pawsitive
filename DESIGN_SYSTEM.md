@@ -123,3 +123,5 @@ Reference refinement on 1 December 2026: the floating tab bar shrinks in both wi
 The reference refinement is deployed at https://pawppy.in as build `mx3qd60n` (deployment `6b0ddf5709e549bef8fadafe`). Live mobile Chrome/WebKit smoke checks and published JavaScript/CSS byte comparisons passed. This supersedes the earlier edge-to-edge/single-column layout.
 
 Square-card refinement: result tiles have a 1:1 width-based ratio spacer for stable row sizing, including in WebKit. Full-card hit targets keep the reduced tiles easy to open; non-interactive article tiles expose a labelled details button described by their provider heading.
+
+Square tiles are deployed at https://pawppy.in as build `mx3qrol6` (deployment `6b0de1e8b469dcadf994b613`), with the completed source pushed to `main`. Live asset and mobile Chrome/WebKit smoke checks passed.
