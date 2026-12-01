@@ -1,7 +1,7 @@
 import { PageHeader } from '../../../components/UI/AppUI';
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Boxes, ClipboardList, LayoutDashboard, ShoppingCart, Store, Tag, TrendingUp, Users } from "lucide-react";
+import { Activity, Boxes, ClipboardList, LayoutDashboard, ShoppingCart, Store, Tag, TrendingUp, Users } from "lucide-react";
 import { ensureCommerceAdminClaim } from "../auth/useCommerceUser";
 import { formatCurrency, subscribeAdminProducts } from "../services/productService";
 import { subscribeAdminCarts, subscribeAdminOrders } from "../services/adminOrderService";
@@ -265,8 +265,9 @@ const AdminCommerceDashboard = () => {
         </div>
 
         {/* Quick links */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {[
+            ["/admin/users", Activity, "Users", "People and their activity."],
             ["/admin/vendors", Users, "Vendors", "Review applications."],
             ["/admin/products", Boxes, "Products", "Moderate listings."],
             ["/admin/orders", ClipboardList, "Orders", "Track transactions."],

@@ -87,6 +87,7 @@ const AdminCarts = lazy(() => import("./features/commerce/admin/AdminCarts"));
 const AdminProducts = lazy(() => import("./features/commerce/admin/AdminProducts"));
 const AdminCommerceDashboard = lazy(() => import("./features/commerce/admin/AdminCommerceDashboard"));
 const AdminCoupons = lazy(() => import("./features/commerce/admin/AdminCoupons"));
+const AdminUsers = lazy(() => import("./features/commerce/admin/AdminUsers"));
 
 // Challenge feature
 const ChallengeHomeBanner   = lazy(() => import("./features/challenge/components/ChallengeHomeBanner"));
@@ -345,6 +346,7 @@ function AppContent() {
             <Route path="/admin/carts" element={<RequireRole role="admin"><AdminCarts /></RequireRole>} />
             <Route path="/admin/products" element={<RequireRole role="admin"><AdminProducts /></RequireRole>} />
             <Route path="/admin/coupons" element={<RequireRole role="admin"><AdminCoupons /></RequireRole>} />
+            <Route path="/admin/users" element={<RequireRole role="admin"><AdminUsers /></RequireRole>} />
             <Route
               path="/resources/:id"
               element={

@@ -1671,5 +1671,6 @@ Object.assign(exports, require("./familyApi")({ functions, admin }));
 Object.assign(exports, require("./copilotApi")({ functions, admin }));
 
 Object.assign(exports, require('./growthApi')({ functions, admin }));
+Object.assign(exports, require('./adminApi')({ functions, admin, adminEmail: COMMERCE_ADMIN_EMAIL }));
 
 Object.assign(exports, require('./engagementApi')({ functions, admin, notifyUser }));
