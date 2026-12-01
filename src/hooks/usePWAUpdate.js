@@ -1,6 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 const PWAUpdateContext = createContext(null);
+// The release this page was loaded from, written into index.html at build time.
+// Keeping it out of the JavaScript lets unchanged bundles keep their file names.
+const APP_BUILD = typeof document !== 'undefined' ? document.querySelector('meta[name="pawppy-build"]')?.content || '' : '';
 
 function workerBuildId(worker) {
   if (!worker) return Promise.resolve(null);
@@ -96,7 +99,7 @@ export function PWAUpdateProvider({ children }) {
           if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Could not check the latest release. Please retry.');
           const version = await response.json();
           if (typeof version.buildId !== 'string' || !version.buildId) throw new Error('Invalid release information.');
-          remoteUpdate.current = version.buildId !== __APP_BUILD__;
+          remoteUpdate.current = version.buildId !== APP_BUILD;
           remoteBuild.current = version.buildId;
           // A release announcement is not an installed update. Download it in
           // the background before offering an action that promises to reload.
@@ -113,7 +116,7 @@ export function PWAUpdateProvider({ children }) {
       // Another tab may have updated the worker before this page subscribed.
       if (!current.waiting && remoteUpdate.current && !activatedUpdate.current) {
         const activeBuild = await workerBuildId(navigator.serviceWorker.controller);
-        activatedUpdate.current = Boolean(activeBuild && activeBuild !== __APP_BUILD__ && activeBuild === remoteBuild.current);
+        activatedUpdate.current = Boolean(activeBuild && activeBuild !== APP_BUILD && activeBuild === remoteBuild.current);
       }
       const available = Boolean(current.waiting || activatedUpdate.current);
       setNeedRefresh(available);

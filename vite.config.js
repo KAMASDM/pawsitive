@@ -6,11 +6,26 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Each locally built release still needs a unique ID for installed-app updates.
 const buildId = /^[a-f0-9]{24}$/.test(process.env.DEPLOY_ID || '') ? process.env.DEPLOY_ID : `${Date.now().toString(36)}`;
 
+// Long-lived libraries get their own files. Their content, and so their hashed
+// names, stay the same between releases, so an update skips them.
+const VENDOR_CHUNKS = [
+  ['vendor-react', /\/node_modules\/(react|react-dom|react-router|react-router-dom|@remix-run\/router|scheduler)\//],
+  ['vendor-firebase', /\/node_modules\/(firebase|@firebase|idb)\//],
+  ['vendor-motion', /\/node_modules\/(framer-motion|motion-dom|motion-utils)\//],
+  ['vendor-icons', /\/node_modules\/(lucide-react|react-icons)\//],
+];
+// App code that most screens share. Kept out of the entry file so that a
+// release which edits one screen does not rename every other screen's file.
+const APP_CORE = /\/src\/(firebase\.js|UI\/|components\/UI\/|components\/Loaders\/|hooks\/|services\/|domain\/|utils\/|features\/commerce\/(auth|services)\/|features\/ecommerce\/services\/|components\/Header\/navigation\.js|components\/Login\/authNavigation\.mjs)/;
+
 export default defineConfig({
+  // Only the service worker embeds the build ID. The page reads it from a meta
+  // tag in index.html, so the ID changing does not change any app bundle.
   define: { __APP_BUILD__: JSON.stringify(buildId) },
   plugins: [
     {
       name: 'pawppy-release-version',
+      transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'pawppy-build', content: buildId }, injectTo: 'head' }],
       generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ buildId }) }); },
     },
     react({
@@ -118,6 +133,15 @@ export default defineConfig({
       resolveDependencies: (_url, dependencies, context) => context.hostType === 'js'
         ? dependencies.filter(dependency => !dependency.endsWith('.js'))
         : dependencies,
+    },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const file = id.split('?')[0];
+          for (const [name, pattern] of VENDOR_CHUNKS) if (pattern.test(file)) return name;
+          if (!file.includes('/node_modules/') && APP_CORE.test(file) && /\.(m?js|jsx)$/.test(file)) return 'app-core';
+        },
+      },
     },
     outDir: 'build',
     sourcemap: true
