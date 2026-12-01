@@ -50,6 +50,7 @@ import { sendMatingRequestAcceptedNotification } from "../../services/notificati
 import useResponsive from "../../hooks/useResponsive";
 import PetTimeline from "./PetTimeline";
 import ChallengeQuizCards from "./ChallengeQuizCards";
+import { petSign } from "../../domain/petstrology.mjs";
 
 // ---- Helpers ----
 
@@ -1011,6 +1012,7 @@ export default function PetDashboard() {
           {/* Info chips */}
           <div className="flex flex-wrap justify-center gap-1.5 mt-3">
             {getPetAge(pet.dateOfBirth) && <InfoChip label={`🎂 ${getPetAge(pet.dateOfBirth)}`} />}
+            {petSign(pet.dateOfBirth) && <InfoChip label={`${petSign(pet.dateOfBirth).glyph}\uFE0E ${petSign(pet.dateOfBirth).name}`} />}
             {pet.weight && <InfoChip label={`⚖️ ${pet.weight} kg`} />}
             {pet.color && <InfoChip label={`🎨 ${pet.color}`} />}
           </div>
@@ -1209,6 +1211,7 @@ export default function PetDashboard() {
               </div>
               <div className="flex flex-wrap gap-1.5 justify-center mb-4">
                 {getPetAge(pet.dateOfBirth) && <InfoChip label={`🎂 ${getPetAge(pet.dateOfBirth)}`} />}
+            {petSign(pet.dateOfBirth) && <InfoChip label={`${petSign(pet.dateOfBirth).glyph}\uFE0E ${petSign(pet.dateOfBirth).name}`} />}
                 {pet.weight && <InfoChip label={`⚖️ ${pet.weight} kg`} />}
               </div>
               <div className="flex gap-2 justify-center">

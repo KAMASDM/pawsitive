@@ -17,6 +17,7 @@ import { ActionRow, EmptyState, PageLoading, Sheet } from '../UI/AppUI';
 import NearbyDiscovery from './NearbyDiscovery';
 import { HomeIntro, FeatureSections } from './HomeExplore';
 import DailyMoment from './DailyMoment';
+import PetstroCard from '../../features/petstrology/PetstroCard';
 import HomeScreenInstall from '../PWA/HomeScreenInstall';
 import { dailyProgress } from '../../domain/dailyExperience.mjs';
 import './NativeExperience.css';
@@ -132,6 +133,7 @@ export default function Today() {
       </form>
       <Link to="/discover" className="app-text-button">I don’t have a pet yet · Explore Pawppy <ArrowRight size={16} /></Link>
     </section> : <>
+      {!isShared && <PetstroCard pets={petList} selectedId={filter} day={day} />}
       <div className="today-layout native-daily-grid">
         <section className="app-panel today-care-panel" aria-label="Today’s care">
           <div className="app-section-top"><div><p className="native-eyebrow">Small things. Real love.</p><h2 className="app-section-title">Today’s care</h2><p className="app-caption">{tasks.length ? `${completed} of ${tasks.length} done${filter ? ` for ${pets[filter]?.name || 'your pet'}` : ''}` : 'Your daily rhythm starts here'}</p></div>{!isShared && <button type="button" onClick={openForm} className="app-button today-add-routine"><Plus size={18} aria-hidden="true" /><span>Add a routine</span></button>}</div>

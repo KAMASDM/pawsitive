@@ -29,6 +29,13 @@ export async function recordCare(day, task, status, ownerId = auth.currentUser.u
   return result.committed;
 }
 
+// Adds a birthday to an existing pet, for example to reveal their Petstrology sign.
+export async function savePetBirthday(petId, dateOfBirth) {
+  if (!navigator.onLine) throw new Error('Reconnect to save their birthday.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !Number.isFinite(Date.parse(dateOfBirth)) || new Date(dateOfBirth).toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > careDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone)) throw new Error('Choose a valid date of birth that is not in the future.');
+  await update(ref(database, `userPets/${auth.currentUser.uid}/${petId}`), { dateOfBirth });
+}
+
 export async function createFirstPet(name, type, details = {}) {
   if (!navigator.onLine) throw new Error('Reconnect to save your pet. Your draft is still here.');
   const uid = auth.currentUser.uid;

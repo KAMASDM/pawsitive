@@ -1,0 +1,134 @@
+/* Petstrology: the one night-sky surface on a light page. Deep lavender from the
+   brand ramp, a warm gold accent, and an element-tinted glow per sign. */
+.petstro-card { --petstro-glow: #a08be0; --petstro-gold: #f6dfae; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 20px; padding: 24px 26px 20px; border-radius: 28px; color: #fff; background: radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--petstro-glow) 46%, transparent) 0%, transparent 62%), radial-gradient(70% 70% at 0% 100%, #6e59ae8c 0%, transparent 65%), linear-gradient(150deg, #261a44 0%, #382963 52%, #4c3a86 100%); box-shadow: 0 14px 40px #33215c2e, inset 0 1px 0 #ffffff24; }
+.petstro-fire { --petstro-glow: #f47768; }
+.petstro-earth { --petstro-glow: #6fbf9b; }
+.petstro-air { --petstro-glow: #8fb4ff; }
+.petstro-water { --petstro-glow: #4fc3d6; }
+.petstro-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.petstro-sky::before, .petstro-sky::after { content: ''; position: absolute; inset: 0; background-repeat: no-repeat; }
+.petstro-sky::before { background-image: radial-gradient(1.2px 1.2px at 8% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 19% 71%, #ffffffb3 50%, transparent 51%), radial-gradient(1.4px 1.4px at 33% 12%, #ffffffd9 50%, transparent 51%), radial-gradient(1px 1px at 47% 88%, #ffffff99 50%, transparent 51%), radial-gradient(1.2px 1.2px at 58% 30%, #ffffffb3 50%, transparent 51%), radial-gradient(1px 1px at 71% 64%, #ffffff8c 50%, transparent 51%), radial-gradient(1.5px 1.5px at 94% 84%, #ffffffcc 50%, transparent 51%); opacity: .75; }
+.petstro-sky::after { background-image: radial-gradient(1.6px 1.6px at 14% 46%, var(--petstro-gold) 50%, transparent 51%), radial-gradient(1.3px 1.3px at 41% 38%, #fff 50%, transparent 51%), radial-gradient(1.6px 1.6px at 66% 90%, var(--petstro-gold) 50%, transparent 51%), radial-gradient(1.3px 1.3px at 84% 52%, #fff 50%, transparent 51%); animation: petstro-twinkle 4.5s ease-in-out infinite; }
+.petstro-constellation { position: absolute; top: 30px; right: 7%; width: 250px; height: 250px; overflow: visible; opacity: .2; }
+.petstro-constellation line { stroke: #ffffff66; stroke-width: .7; stroke-linecap: round; }
+.petstro-constellation circle { fill: var(--petstro-gold); animation: petstro-twinkle 5s ease-in-out infinite; }
+@keyframes petstro-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes petstro-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.petstro-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; margin-bottom: 16px; }
+.petstro-eyebrow { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; color: var(--petstro-gold); font-size: 10px; line-height: 1.5; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.petstro-eyebrow span { color: #ffffffa6; letter-spacing: .08em; }
+.petstro-switcher { display: flex; padding: 2px; }
+.petstro-switcher button { display: grid; place-items: center; width: 44px; height: 44px; margin: -5px -7px -5px 0; border-radius: 50%; }
+.petstro-switcher .pet-avatar { width: 30px; height: 30px; border: 2px solid #4a3a82; opacity: .6; transition: opacity .16s, transform .16s, border-color .16s; }
+.petstro-switcher .pet-avatar svg { width: 16px; height: 16px; }
+.petstro-switcher button[aria-pressed=true] .pet-avatar { opacity: 1; border-color: var(--petstro-gold); transform: scale(1.1); }
+.petstro-switcher button[aria-pressed=true] { z-index: 1; }
+
+.petstro-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr); gap: 28px; align-items: end; }
+.petstro-identity { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.petstro-medallion { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: conic-gradient(from 210deg, var(--petstro-gold), #ffffff26 35%, var(--petstro-glow) 62%, #ffffff26 82%, var(--petstro-gold)); }
+.petstro-medallion .pet-avatar { width: 54px; height: 54px; border: 3px solid #33255b; background: #efe8fa; }
+.petstro-medallion > i { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #33255b; border-radius: 50%; background: var(--petstro-gold); color: #3a2a66; font: 700 14px/1 var(--app-font); }
+.petstro-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: #ffffffd9; overflow-wrap: anywhere; }
+.petstro-name strong { color: #fff; font-weight: 750; }
+.petstro-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; color: #ffffffa6; font-size: 12px; line-height: 1.5; }
+.petstro-fun { display: none; }
+.petstro-flag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 100px; background: #f6dfae26; color: var(--petstro-gold); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.petstro-reading { animation: petstro-rise .45s ease-out both; }
+.petstro-label { color: #ffffff99; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.petstro-reading h2, .petstro-invite-title { margin-top: 5px; font-family: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif; font-size: clamp(28px, 3.4vw, 38px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.petstro-text { max-width: 520px; margin-top: 10px; color: #ffffffd9; font-size: 15px; line-height: 1.65; }
+.petstro-loading { display: grid; gap: 10px; padding: 6px 0 4px; animation: none; }
+.petstro-loading i { display: block; height: 12px; border-radius: 8px; background: #ffffff1f; animation: petstro-twinkle 1.4s ease-in-out infinite; }
+.petstro-loading i:first-child { width: 46%; height: 26px; }
+.petstro-loading i:last-child { width: 72%; }
+
+.petstro-side { display: grid; gap: 12px; padding: 16px; border: 1px solid #ffffff1f; border-radius: 20px; background: #ffffff12; animation: petstro-rise .45s .08s ease-out both; }
+.petstro-vibes { display: grid; gap: 11px; }
+.petstro-vibe { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #ffffffcc; font-size: 12px; font-weight: 600; }
+.petstro-dots { display: inline-flex; gap: 5px; }
+.petstro-dots i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff2e; }
+.petstro-dots i.is-lit { background: var(--petstro-gold); box-shadow: 0 0 8px #f6dfae8c; }
+.petstro-lucky { display: flex; align-items: center; gap: 11px; padding-top: 12px; border-top: 1px solid #ffffff1f; color: #fff; font-size: 13px; font-weight: 650; line-height: 1.4; }
+.petstro-lucky > svg { flex-shrink: 0; color: var(--petstro-gold); }
+.petstro-lucky small { display: block; color: #ffffff99; font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 2px; }
+
+.petstro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.petstro-actions small { margin-left: auto; color: #ffffff8c; font-size: 10px; letter-spacing: .03em; }
+.petstro-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #ffffff38; border-radius: 100px; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; transition: background .16s, transform .16s; }
+.petstro-button:hover { background: #ffffff1a; }
+.petstro-button:active { transform: scale(.98); }
+.petstro-button.is-solid { border-color: transparent; background: #fff; color: #3a2a66; }
+.petstro-button.is-solid:hover { background: #f3edfb; }
+.petstro-button:disabled { opacity: .55; cursor: default; }
+.app-page .petstro-card :is(button, input):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.petstro-notice { display: flex; align-items: center; gap: 6px; color: var(--petstro-gold); font-size: 11px; }
+.petstro-notice:not(:empty) { margin-top: 10px; }
+.petstro-error { margin-top: 12px; color: #ffd9d2; font-size: 12px; line-height: 1.6; }
+
+.petstro-invite { padding-right: 150px; }
+.petstro-invite-title { font-size: clamp(25px, 3vw, 32px); }
+.petstro-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 18px; }
+.petstro-form label { display: grid; gap: 7px; flex: 0 1 220px; min-width: 0; color: #ffffffb3; font-size: 11px; font-weight: 650; }
+.petstro-form input { width: 100%; min-height: 44px; padding: 9px 14px; border: 1px solid #ffffff40; border-radius: 14px; background: #ffffff1f; color: #fff; font-size: 16px; color-scheme: dark; }
+.petstro-wheel { position: absolute; top: 50%; right: -36px; width: 190px; height: 190px; margin-top: -95px; border: 1px solid #ffffff24; border-radius: 50%; animation: petstro-turn 90s linear infinite; }
+.petstro-wheel i { position: absolute; inset: 0; display: grid; justify-items: center; padding-top: 9px; color: var(--petstro-gold); font: 600 15px/1 var(--app-font); opacity: .55; transform: rotate(var(--turn)); }
+@keyframes petstro-turn { to { transform: rotate(360deg); } }
+
+/* Star-sign tag used beside a pet's name elsewhere in the app. */
+.petstro-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--app-accent); font-weight: 650; line-height: 1; }
+.today-pet-filter .petstro-tag { margin-left: 6px; font-size: 13px; opacity: .85; }
+
+/* Sign sheet */
+.petstro-sheet { display: grid; gap: 18px; }
+.petstro-sheet-hero { --petstro-gold: #f6dfae; --petstro-glow: #a08be0; position: relative; overflow: hidden; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 150px; border-radius: 22px; color: #fff; background: radial-gradient(80% 90% at 100% 0%, color-mix(in srgb, var(--petstro-glow) 46%, transparent) 0%, transparent 62%), linear-gradient(150deg, #261a44, #4c3a86); }
+.petstro-sheet-hero.petstro-fire { --petstro-glow: #f47768; }
+.petstro-sheet-hero.petstro-earth { --petstro-glow: #6fbf9b; }
+.petstro-sheet-hero.petstro-air { --petstro-glow: #8fb4ff; }
+.petstro-sheet-hero.petstro-water { --petstro-glow: #4fc3d6; }
+.petstro-sheet-hero .petstro-constellation { top: 50%; left: 50%; right: auto; width: 150px; height: 150px; margin: -75px 0 0 -75px; opacity: .32; }
+.petstro-sheet-hero > span { position: relative; color: var(--petstro-gold); font: 600 54px/1 var(--app-font); }
+.petstro-sheet-hero > p { position: relative; color: #ffffffcc; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.petstro-sheet-blurb { font-size: 15px; line-height: 1.7; color: var(--app-ink); }
+.petstro-traits { display: flex; flex-wrap: wrap; gap: 8px; }
+.petstro-traits li { padding: 7px 13px; border-radius: 100px; background: var(--app-tint); color: var(--app-accent); font-size: 12px; font-weight: 650; }
+.petstro-facts { display: grid; gap: 0; border: 1px solid var(--app-line); border-radius: 18px; }
+.petstro-facts > div { padding: 14px 16px; }
+.petstro-facts > div + div { border-top: 1px solid var(--app-line); }
+.petstro-facts dt { color: var(--app-muted); font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 5px; }
+.petstro-facts dd { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 1.6; }
+.petstro-facts dd span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.petstro-facts dd i { color: var(--app-accent); font-style: normal; }
+
+@media(max-width: 767px) {
+  .petstro-card { padding: 20px 20px 18px; border-radius: 26px; margin-bottom: 18px; }
+  .petstro-top { margin-bottom: 10px; }
+  .petstro-top:has(.petstro-switcher) .petstro-eyebrow span { display: none; }
+  .petstro-body { grid-template-columns: 1fr; gap: 16px; }
+  .petstro-constellation { width: 150px; height: 150px; top: 58px; right: -14px; opacity: .4; }
+  .petstro-identity { gap: 12px; margin-bottom: 14px; }
+  .petstro-medallion { width: 54px; height: 54px; }
+  .petstro-medallion .pet-avatar { width: 46px; height: 46px; }
+  .petstro-name { font-size: 14px; }
+  .petstro-title { font-size: 11px; }
+  .petstro-reading h2 { font-size: 29px; }
+  .petstro-text { font-size: 14px; line-height: 1.55; margin-top: 8px; }
+  .petstro-side { padding: 12px 14px; gap: 10px; border-radius: 18px; }
+  .petstro-lucky { padding-top: 10px; }
+  .petstro-vibes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .petstro-vibe { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 11px; }
+  .petstro-dots { gap: 4px; }
+  .petstro-dots i { width: 8px; height: 8px; }
+  .petstro-actions { margin-top: 14px; flex-wrap: nowrap; }
+  .petstro-actions .petstro-button { flex: 1 1 0; min-width: 0; padding-inline: 10px; gap: 6px; }
+  .petstro-actions small { display: none; }
+  .petstro-fun { display: inline; }
+  .petstro-wide { display: none; }
+  .petstro-invite { padding-right: 20px; }
+  .petstro-wheel { display: none; }
+  .petstro-form label { flex-basis: 100%; }
+  .petstro-form .petstro-button { width: 100%; }
+}
+@media(max-width: 359px) { .petstro-reading h2 { font-size: 26px; } .petstro-eyebrow span { display: none; } .petstro-actions { flex-wrap: wrap; } .petstro-actions .petstro-button { flex-basis: 100%; } }
+@media(prefers-reduced-motion: reduce) { .petstro-sky::after, .petstro-constellation circle, .petstro-loading i, .petstro-wheel, .petstro-reading, .petstro-side { animation: none; } }
