@@ -217,7 +217,7 @@ body { font-family: var(--app-font); color: var(--app-ink); background: var(--ap
 .app-offline-toast > svg { color: var(--app-success); flex-shrink: 0; }
 .app-offline-toast > div { flex: 1; }
 .inbox-notification { width: 100%; display: flex; align-items: flex-start; gap: 14px; text-align: left; padding: 20px; }
-@media(max-width:767px) { .app-update-toast { bottom: calc(88px + env(safe-area-inset-bottom,0px)); left: 16px; right: 16px; width: auto; padding: 18px; } }
+@media(max-width:767px) { .app-update-toast { bottom: calc(76px + max(12px, env(safe-area-inset-bottom,0px) - 14px)); left: 16px; right: 16px; width: auto; padding: 18px; } }
 
 @media(max-width: 600px) { .profile-sections button > span:first-child { display: none; } .profile-sections button { font-size: 12px; gap: 0; } .profile-sections button .truncate { overflow: visible; text-overflow: clip; } }
 .profile-pet-card { border: 1px solid var(--app-line); border-radius: 22px; background: white; overflow: hidden; }
