@@ -24,10 +24,23 @@ export function distanceKm(a, b) {
 function SectionHeading({ kicker, title, description, to, state }) {
   return <div className="discovery-section-heading"><div><p className="discovery-kicker">{kicker}</p><h2>{title}</h2><p>{description}</p></div><Link to={to} state={state} className="app-text-button">View all <ArrowRight size={16} aria-hidden="true" /></Link></div>;
 }
+// The automatic nearby search runs once per day and sign-in. Its results are kept
+// here so returning to the page reuses them instead of calling Maps again.
+const dailyStamp = () => `${new Date().toDateString()}|${auth.currentUser?.metadata?.lastSignInTime || ''}`;
+const dailyKey = () => `pawppy:nearby-daily:${auth.currentUser?.uid}`;
+function readDailySearch() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(dailyKey()) || 'null');
+    return saved?.stamp === dailyStamp() && saved.search?.area ? saved.search : {};
+  } catch { return {}; }
+}
+function saveDailySearch(search) {
+  try { localStorage.setItem(dailyKey(), JSON.stringify({ stamp: dailyStamp(), search })); } catch { /* Optional cache. */ }
+}
 export default function NearbyDiscovery({ user = {}, expanded = false, children, homeMode = false }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const restored = useRef(location.state?.nearbySearch?.uid === auth.currentUser?.uid ? location.state.nearbySearch : {}).current;
+  const restored = useRef(location.state?.nearbySearch?.uid === auth.currentUser?.uid ? location.state.nearbySearch : readDailySearch()).current;
   const savedCity = user.onboarding?.city || user.city || '';
   const [city, setCity] = useState(restored.city ?? savedCity);
   const [keyword, setKeyword] = useState(restored.keyword ?? '');
@@ -87,7 +100,9 @@ export default function NearbyDiscovery({ user = {}, expanded = false, children,
       const provider = new google.maps.places.PlacesService(document.createElement('div'));
       const responses = await Promise.allSettled(services.map(service => placesRequest(done => provider.textSearch({ query: `${term.trim()} ${service.term}${coordinates ? '' : ` in ${searchCity.trim()}`}`.trim(), location: centre, radius: 10000 }, done), { signal: controller.signal })));
       if (controller.signal.aborted) return;
-      setResults(Object.fromEntries(responses.map((response, index) => [services[index].id, response.status === 'fulfilled' ? { places: (response.value || []).filter(place => place.place_id).map(searchPlace).filter(place => !place.geometry?.location || distanceKm(centre, place.geometry.location) <= 25) } : { error: true, places: [] }])));
+      const found = Object.fromEntries(responses.map((response, index) => [services[index].id, response.status === 'fulfilled' ? { places: (response.value || []).filter(place => place.place_id).map(searchPlace).filter(place => !place.geometry?.location || distanceKm(centre, place.geometry.location) <= 25) } : { error: true, places: [] }]));
+      setResults(found);
+      if (!term.trim() && responses.some(response => response.status === 'fulfilled')) saveDailySearch({ city: coordinates ? '' : searchCity.trim(), origin: centre, coordinates: coordinates || null, area: coordinates ? 'your location' : searchCity.trim(), results: found });
       services.forEach((service, index) => { if (responses[index].status === 'fulfilled') trackProductEvent(`service_${service.id}_searched`, 'services'); });
     } catch (err) { if (!controller.signal.aborted) setError(err.message || 'Nearby search is unavailable. Please try again.'); }
     finally { if (!controller.signal.aborted) setBusy(false); }
